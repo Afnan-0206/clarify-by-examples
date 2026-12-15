@@ -4,7 +4,11 @@
 [![Release](https://img.shields.io/badge/skill-v2.0.0-176b54)](https://github.com/Afnan-0206/clarify-by-examples/releases/latest)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-SKILL.md-405883)](skills/clarify-by-example/SKILL.md)
 
-**Clarify by Example** helps your coding assistant catch a misunderstanding before it becomes a bug. It checks the code and tests, asks one concrete question when the answer is missing, then turns your decision into a regression check.
+# Clarify by Example
+
+**Turn a vague ticket into a regression test.** Your coding assistant checks the project, asks one concrete question if a decision is missing, then uses your answer to check the fix.
+
+[Try without installing](#try-without-installing) · [Install in your editor](#install) · [See the evidence](evaluations/RESULTS.md) · [Report a confusing result](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose)
 
 > **You** · Fix CSV export. Users say rows are missing.
 >
@@ -15,6 +19,23 @@
 > **Acceptance check** · Export from page two. Every matching order appears once, no excluded order appears, and switching pages leaves the result unchanged.
 
 If your project already defines the rule, the assistant skips the question.
+
+## Try without installing
+
+**In a browser** — Download `clarify-demo.zip` from the [release assets](https://github.com/Afnan-0206/clarify-by-examples/releases/latest), unzip it and open `index.html`. From a clone, open [docs/index.html](docs/index.html) locally. Pick an export, import or discount rule. Watch two implementations run, then copy a test prompt. The demo works offline without an account, API key or tracking once downloaded.
+
+**In any chat** — Paste this standalone prompt for a preview of the method.
+
+```text
+Ticket: Merge duplicate contacts by email.
+A was updated on Tuesday, B on Monday of the same week. They share an email.
+For [A, B] the customer wants A. Two rules still fit.
+Ask one question using the reversed order to tell those rules apart.
+Wait for my answer. Then give both input orders, expected winners and
+one case that must stay unchanged. Don't edit files.
+```
+
+Answer **“Keep the most recently updated contact.”** Expect A in both orders. If you pick **“Keep the first row”**, the reversed upload should keep B. The installed skill also looks for answers in your project.
 
 ## Install
 
@@ -32,6 +53,18 @@ gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent codex
 gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent claude-code --scope user
 ```
 
+**Cursor or GitHub Copilot** — Run one command from your project root. Both use the same project folder, so install once if you use both.
+
+```sh
+gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent cursor --scope project
+```
+
+```sh
+gh skill install Afnan-0206/clarify-by-examples clarify-by-example --agent github-copilot --scope project
+```
+
+Start a fresh agent chat and say “Use clarify-by-example to check this ticket for a missing decision.” Check your editor's skill support if it does not appear. [See the install checks and their limits](docs/adoption.md#what-we-tested).
+
 <details>
 <summary>Install manually or limit installation to one project</summary>
 
@@ -41,6 +74,7 @@ Download **clarify-by-example.zip** from the [latest release](https://github.com
 | --- | --- | --- |
 | Codex | `~/.agents/skills/` | `.agents/skills/` |
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Cursor or GitHub Copilot | Use the project option | `.agents/skills/` |
 
 On Windows, `~` means your user folder. The resulting path should end in `clarify-by-example/SKILL.md`. Keep the examples, scripts and references alongside it. If you have a previous copy, back up local edits first and avoid duplicate installations.
 
@@ -93,7 +127,7 @@ The first implementation intentionally fails the reversed-order case. The correc
 - **How it works** · [Instructions](skills/clarify-by-example/SKILL.md) · [Optional comparison tool](skills/clarify-by-example/references/compare.md) · [Research](RESEARCH.md)
 - **Evidence** · [100 synthetic tickets and results](evaluations/RESULTS.md) · [Replay the pilot](evaluations/protocol.md) · [Contribute a case](CONTRIBUTING.md)
 
-The pilot measures performance on a small development set. It cannot predict how much time the skill will save your team.
+The v2 pilot passed 100 of 100 synthetic tickets. A short prompt passed 99, and the baseline passed 98. This development set helped tune the skill. It cannot predict how much time your team will save.
 
 ## Troubleshooting
 

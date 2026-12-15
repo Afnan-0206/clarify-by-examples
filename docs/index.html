@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Clarify by Example · Try a ticket</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101728;color:#f8fbff;font:17px/1.5 system-ui,sans-serif}
+main{width:min(94%,760px);margin:4vh auto;padding:12px}
+header,nav,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid #40506d;padding-bottom:18px;margin-bottom:24px}
+strong,small{color:#87ebc5}
+h1{font-size:clamp(27px,5vw,43px);line-height:1.13;letter-spacing:-.04em;margin:22px 0 10px}
+h2{font-size:19px;margin:0}
+p{color:#cfdaef;margin:10px 0 18px}
+button{font:inherit;font-weight:600;font-size:15px;cursor:pointer;border-radius:10px;padding:11px 15px;background:#202d48;color:inherit;border:1px solid #536585}
+button:hover{border-color:#92ffda}
+button[aria-pressed=true],#copy{background:#86edc6;color:#102538;border-color:#86edc6}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ffda86;outline-offset:3px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+#choices button{text-align:left;padding:18px;font-size:17px}
+section{background:#19253e;border-radius:16px;padding:20px;margin:18px 0}
+li{padding:5px 0}
+ul{padding:0;list-style:none;margin:8px 0 16px}
+.fail{color:#ffbbaa}
+.pass{color:#87ebc5}
+textarea{width:100%;padding:14px;color:inherit;background:#101728;border:1px solid #536585;border-radius:10px;font:15px/1.5 system-ui;resize:vertical;margin-top:10px}
+footer{font-size:14px;color:#b6c5de}
+@media(max-width:520px){#choices{grid-template-columns:1fr}section{padding:14px}button{padding:10px}textarea{min-height:240px}}
+</style>
+<main>
+<header><strong>Clarify by Example</strong><small>Offline demo · Sample data</small></header>
+<nav aria-label="Choose a ticket"></nav>
+<noscript>Enable JavaScript to run these examples locally.</noscript>
+<h1 id="ticket"></h1>
+<p id="setup"></p>
+<h2 id="question"></h2>
+<div id="choices" role="group" aria-labelledby="question"></div>
+<div aria-live="polite" id="hint">Choose a rule to test both implementations.</div>
+<section hidden>
+<h2>Two implementations, one decision</h2>
+<ul></ul>
+<div class="row"><label for="prompt">Try this in your assistant</label><button id="copy">Copy prompt</button></div>
+<textarea id="prompt" rows="6" readonly></textarea>
+<small id="status" role="status"></small>
+</section>
+<footer>These are small JavaScript examples. No AI runs here. Nothing is sent or saved.</footer>
+</main>
+<script>
+const tickets = [
+  {
+    label:'CSV export', title:'“Fix missing rows in exports.”',
+    setup:'32 orders match your filter. Page two shows orders 11–20. Order 33 is outside the filter.',
+    question:'What belongs in the CSV?',
+    options:['All 32 matches','Only the 10 visible'],
+    data:Array.from({length:33},(_,i)=>i+1),
+    run:[ids=>ids.filter(id=>id<=32),ids=>ids.slice(10,20)],
+    expected:[Array.from({length:32},(_,i)=>i+1),[11,12,13,14,15,16,17,18,19,20]],
+    show:ids=>ids.length+' rows',
+    checks:['Export IDs 1–32 exactly once each, even after changing pages.','Export IDs 11–20 exactly once each. On page one, expect only IDs 1–10.'],
+    guard:'Always exclude ID 33.'
+  },
+  {
+    label:'Duplicates',title:'“Merge duplicate contacts.”',
+    setup:'A and B share an email. A was updated Tuesday, B on Monday of the same week. Both rules keep A for [A, B]. Reverse the upload to [B, A].',
+    question:'Which contact survives the reversed upload?',
+    options:['First in file','Most recently updated'],
+    data:[{id:'B',day:1},{id:'A',day:2}],
+    run:[rows=>rows[0].id,rows=>rows.reduce((a,b)=>a.day>b.day?a:b).id],
+    expected:['B','A'],show:id=>'keeps '+id,
+    checks:['Keep B for [B, A] and A for [A, B].','Keep A in both orders.'],
+    guard:'A single unique contact must survive unchanged.'
+  },
+  {
+    label:'Discounts',title:'“Give 10% off at $100.”',
+    setup:'The cart has $95 in goods and $5 in shipping. Only goods can be discounted. There is no tax.',
+    question:'Does shipping count toward the threshold?',
+    options:['Goods only','Goods plus shipping'],
+    data:{goods:9500,shipping:500},
+    run:[cart=>cart.goods>=10000?cart.goods/10:0,cart=>cart.goods+cart.shipping>=10000?cart.goods/10:0],
+    expected:[0,950],show:cents=>'$'+(cents/100).toFixed(2)+' off',
+    checks:['Apply no discount. Total $100.00.','Discount goods by $9.50. Total $90.50.'],
+    guard:'With $100 in goods and $5 shipping, both rules give a $95 total.'
+  }
+]
+</script>
+<script>
+const get = selector=>document.querySelector(selector)
+function buttons(parent,labels,action){
+  const group=get(parent)
+  group.replaceChildren()
+  labels.forEach((label,i)=>{
+    const button=document.createElement('button')
+    button.textContent=label
+    button.setAttribute('aria-pressed','false')
+    button.onclick=()=>{
+      for(const item of group.children) item.setAttribute('aria-pressed',String(item===button))
+      action(i)
+    }
+    group.append(button)
+  })
+}
+function selectTicket(index){
+  const t=tickets[index]
+  get('#ticket').textContent=t.title
+  get('#setup').textContent=t.setup
+  get('#question').textContent=t.question
+  get('section').hidden=true
+  get('#prompt').value=''
+  get('#hint').textContent='Choose a rule to test both implementations.'
+  buttons('#choices',t.options,choice=>{
+    get('section').hidden=false
+    get('#status').textContent=''
+    get('#hint').textContent=t.checks[choice]+' '+t.guard
+    get('ul').replaceChildren(...t.run.map((run,i)=>{
+      const result=run(t.data)
+      const pass=JSON.stringify(result)===JSON.stringify(t.expected[choice])
+      const li=document.createElement('li')
+      li.className=pass?'pass':'fail'
+      li.textContent=(pass?'PASS':'FAIL')+' · '+t.options[i]+' → '+t.show(result)
+      return li
+    }))
+    get('#prompt').value=[t.title,t.setup,'Agreed rule — '+t.options[choice]+'.',t.checks[choice],t.guard,
+      'Draft a regression test for this example. Identify the incorrect behavior it catches. Do not edit files or claim the test ran.'].join(' ')
+  })
+}
+buttons('nav',tickets.map(t=>t.label),selectTicket)
+get('nav button').click()
+get('#copy').onclick=async()=>{
+  const field=get('#prompt')
+  const text=field.value
+  try {
+    await navigator.clipboard.writeText(text)
+    if(field.value===text) get('#status').textContent='Prompt copied.'
+  } catch {
+    if(field.value!==text) return
+    field.focus()
+    field.select()
+    get('#status').textContent='Text selected. Use your device’s Copy command.'
+  }
+}
+</script>
+</html>

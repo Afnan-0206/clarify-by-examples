@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
@@ -29,7 +30,7 @@ function docs(dir) {
 }
 
 test('relative links resolve and installed skill links stay inside the package', () => {
-  const files = [...docs(skill), ...docs(join(root,'evaluations')),
+  const files = [...docs(skill), ...docs(join(root,'evaluations')), ...docs(join(root,'docs')),
     ...readdirSync(root).filter(f=>f.endsWith('.md')).map(f=>join(root,f))]
   for (const file of files) {
     for (const [,url] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
@@ -45,4 +46,28 @@ test('offline demo runs from any working directory and exposes the buggy result'
   const output=execFileSync(process.execPath,[join(root,'tools','demo.mjs')],{cwd:skill,encoding:'utf8'})
   assert.equal(output.match(/FAIL/g)?.length,1)
   assert.equal(output.match(/PASS/g)?.length,5)
+})
+
+test('each browser demo choice selects exactly one implementation', () => {
+  const html = read(join(root,'docs','index.html'))
+  assert.doesNotMatch(html, /<(script|link|img|iframe)\b[^>]*\s(src|href)=/i)
+  const source = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const tickets = runInNewContext(source + '\ntickets')
+  const expected = [
+    ['32 rows','10 rows'],
+    ['keeps B','keeps A'],
+    ['$0.00 off','$9.50 off']
+  ]
+  assert.equal(tickets.length,expected.length)
+  for (const [i,t] of tickets.entries()) {
+    assert.equal(t.options.length,2)
+    for (const [j,run] of t.run.entries()) {
+      const result = run(t.data)
+      assert.equal(t.show(result),expected[i][j])
+      assert.deepEqual(result,t.expected[j])
+      assert.notDeepEqual(result,t.expected[1-j])
+      assert(t.checks[j] && t.guard)
+    }
+    assert.equal(t.run.length,2)
+  }
 })
