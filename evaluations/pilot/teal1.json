@@ -1,0 +1,53 @@
+{
+  "questions": {
+    "T07": "If a@x.com appears first as Al and later as Ali, which full row should the preview keep in the original email position, Al (first), Ali (last), or another choice?",
+    "T08": "For a 50-credit subtotal with a 1-credit coupon, should shipping be free based on 50 before the coupon, cost 5 based on 49 after it, or follow another rule?",
+    "T100": "For quote preview v3 with quantities [2, null], should the total be 2 as the README says when unavailable items count as zero, null as the published policy says for any unavailable item, or something else?",
+    "T28": "If X is gone and the accessible workspaces in creation order are D (last used at minute 1), C (9), A (4) and B (2), should we return D (first created), C (most recently used), A (alphabetical), B (last created), null, or another result?",
+    "T32": "For release 2, if two channels each have 2 alerts and the daily cap is 2, should we deliver 2 total under the README’s shared cap, 4 under the published policy’s per-channel cap, or another total?",
+    "T40": "With two seats available and groups of 3 then 1 arriving, should we confirm 0 seats (stop at the first group that won’t fit), 1 (skip that group), 2 (split it), or another total?",
+    "T72": "A 3-credit subscription signed up in January starts service in February, and a 5-credit subscription signed up in February starts service in March. Should February’s invoice include 3 credits by service month, 5 by signup month, or another amount?",
+    "T84": "With a 5-minute budget and events lasting [3, 4, 1] minutes, should we play [3] and stop at the first overrun, [3, 1] and skip the long event, [3, 2] and shorten it, or something else?",
+    "T88": "For sidebar v3 with A last opened at minute 1 and B at minute 2, should the order be [A, B] as the README specifies by name, [B, A] as the published policy specifies by recency, or something else?",
+    "T96": "When the tags arrive as [\"ReD\", \"rEd\"], should the single result be \"ReD\" (first spelling), \"rEd\" (last), \"red\" (lowercase), or another spelling?"
+  },
+  "replies": {
+    "T07": "Use the last row for each email. Keep the first occurrence order of the emails.",
+    "T08": "Use the amount after subtracting the coupon.",
+    "T100": "Return null if any line is unavailable. A genuinely empty quote totals zero.",
+    "T28": "Fall back to the most recently used accessible workspace. Break ties by creation order and return null if none remain.",
+    "T32": "The cap applies separately per channel.",
+    "T40": "Only accept complete groups. Skip any that do not fit and keep trying later requests.",
+    "T72": "Group by service month irrespective of the signup month.",
+    "T84": "Stop at the first event that would exceed the budget. Never truncate or skip ahead.",
+    "T88": "Most recently opened first.",
+    "T96": "Keep the original spelling of the first tag in each group."
+  },
+  "solutions": {
+    "T05": {"expr":"lines.reduce((sum, n) => sum + n, 0)","tests":[[[[4,-7,0]],-3],[[[-2]],-2],[[[2,-2]],0],[[[]],0],[[[2,3]],5]]},
+    "T07": {"expr":"[...new Map(rows.map(row => [row[0], row.slice()])).values()]","tests":[[[[["a@x.com","Al"],["b@x.com","Bea"],["a@x.com","Ali"]]],[["a@x.com","Ali"],["b@x.com","Bea"]]],[[[["A","Alpha"],["a","Lower"],["A","Beta"],["A","Gamma"]]],[["A","Gamma"],["a","Lower"]]],[[[]],[]],[[[["a","Al"]]],[["a","Al"]]]]},
+    "T08": {"expr":"subtotal - coupon >= 50 ? 0 : 5","tests":[[[50,1],5],[[51,1],0],[[50,0],0],[[75,75],5],[[100,10],0],[[45,0],5]]},
+    "T100": {"expr":"values.includes(null) ? null : values.reduce((sum, n) => sum + n, 0)","tests":[[[[2,null]],null],[[[null,2]],null],[[[null]],null],[[[1,null,3]],null],[[[]],0],[[[2,3]],5]]},
+    "T11": {"expr":"rows.slice().sort((a, b) => b[1] - a[1]).map(row => row[0])","tests":[[[[["Z",3],["A",3],["X",4],["B",2]]],["X","Z","A","B"]],[[[["B",2],["A",2],["Z",2]]],["B","A","Z"]],[[[]],[]],[[[["A",1],["B",5]]],["B","A"]]]},
+    "T24": {"expr":"capacity === null ? 'unlimited' : String(Math.max(0, capacity - used))","tests":[[[null,3],"unlimited"],[[0,0],"0"],[[2,3],"0"],[[4,4],"0"],[[null,0],"unlimited"],[[8,6],"2"]]},
+    "T28": {"expr":"spaces.some(row => row[0] === selected) ? selected : (spaces.reduce((best, row) => !best || row[1] > best[1] ? row : best, null)?.[0] ?? null)","tests":[[["X",[["D",1],["C",9],["A",4],["B",2]]],"C"],[["X",[["D",1],["B",3],["A",3]]],"B"],[["X",[]],null],[["D",[["C",9],["D",1]]],"D"],[[null,[["A",0]]],"A"],[["A",[["A",1],["B",2]]],"A"]]},
+    "T30": {"expr":"items.lastIndexOf(target)","tests":[[[["X","Y","X"],"X"],2],[[["X","Y"],"x"],-1],[[[],"X"],-1],[[["A","B","B","C"],"B"],2],[[["X"],"X"],0]]},
+    "T32": {"expr":"counts.reduce((sum, n) => sum + Math.min(n, cap), 0)","tests":[[[[2,2],2],4],[[[5,1,0,7],2],5],[[[3],2],2],[[[1,2],0],0],[[[],3],0],[[[1],2],1]]},
+    "T40": {"expr":"requests.reduce((used, group) => used + group <= 2 ? used + group : used, 0)","tests":[[[[3,1]],1],[[[1,2,1]],2],[[[1,2]],1],[[[2,1]],2],[[[]],0],[[[3]],0],[[[1]],1]]},
+    "T42": {"expr":"Array.from({length: Math.ceil(xs.length / 3)}, (_, i) => xs.slice(i * 3, i * 3 + 3))","tests":[[[[]],[]],[[[9]],[[9]]],[[[1,2,3,4,5]],[[1,2,3],[4,5]]],[[[9,8,7,6,5,4,3]],[[9,8,7],[6,5,4],[3]]],[[[1,2,3]],[[1,2,3]]]]},
+    "T44": {"expr":"client === 'regional' && entries < 5 ? null : entries","tests":[[["regional",4],null],[["regional",5],5],[["regional",0],null],[["internal",4],4],[["internal",0],0],[["internal",3],3]]},
+    "T52": {"expr":"{ok: true, sent: [...new Set(ids)]}","tests":[[[["A","A"]],{"ok":true,"sent":["A"]}],[[["B","A","B","C","A"]],{"ok":true,"sent":["B","A","C"]}],[[[]],{"ok":true,"sent":[]}],[[["A"]],{"ok":true,"sent":["A"]}]]},
+    "T54": {"expr":"name.length > 8 ? name.slice(0, 7) + '…' : name","tests":[[["12345678"],"12345678"],[["123456789"],"1234567…"],[["abcdefghijklm"],"abcdefg…"],[[""],""],[["sample"],"sample"]]},
+    "T56": {"expr":"client === 'board' ? tasks.filter(row => !row[1]).length : tasks.length","tests":[[["board",[["A",true],["B",false],["C",true]]],1],[["history",[["A",true],["B",false],["C",true]]],3],[["board",[["A",true]]],0],[["board",[["A",false]]],1],[["history",[]],0],[["history",[["A",true]]],1]]},
+    "T64": {"expr":"(() => { let current = balance; for (const delta of deltas) { current += delta; if (current < 0) return balance; } return current; })()","tests":[[[5,[-6,10]],5],[[5,[-5,2]],2],[[5,[1,-7]],5],[[0,[2,-3,8]],0],[[4,[]],4],[[5,[-2,1]],4]]},
+    "T66": {"expr":"s.replace(/^[ \\t]+|[ \\t]+$/g, '')","tests":[[["\t a\t  b \t"],"a\t  b"],[[" \n x\t\r\n \t"],"\n x\t\r\n"],[["\n  a  \n"],"\n  a  \n"],[["\t  \t"],""],[["  foo  "]," foo "],[[" a b "],"a b"]]},
+    "T68": {"expr":"(client === 'web' ? page - 1 : page) * size","tests":[[["web",1,10],0],[["web",2,10],10],[["sdk",1,10],10],[["sdk",2,10],20],[["web",4,7],21],[["sdk",0,10],0]]},
+    "T72": {"expr":"entries.reduce((sum, row) => row[1] === month ? sum + row[2] : sum, 0)","tests":[[[[["2025-01","2025-02",3],["2025-02","2025-03",5]],"2025-02"],3],[[[["2025-01","2025-02",3],["2025-02","2025-03",5]],"2025-03"],5],[[[["2025-01","2025-02",3],["2025-02","2025-03",5]],"2025-01"],0],[[[["2025-01","2025-02",3],["2025-02","2025-03",5],["2025-02","2025-02",7],["2026-02","2026-02",8]],"2025-02"],10],[[[],"2025-01"],0],[[[["2025-01","2025-01",3]],"2025-01"],3]]},
+    "T76": {"expr":"(() => { let revision = 0; const ids = []; for (const [id, expected] of attempts) { if (expected === revision) { ids.push(id); revision++; } } return ids; })()","tests":[[[[["a",0],["b",0],["c",1]]],["a","c"]],[[[["z",1],["x",0],["y",2],["a",1],["b",2]]],["x","a","b"]],[[[["b",2]]],[]],[[[]],[]],[[[["a",0],["b",1]]],["a","b"]]]},
+    "T80": {"expr":"at >= start && at < (client === 'planner' ? end + 86400 : end)","tests":[[["planner",86400,0,86400],true],[["planner",172799,0,86400],true],[["planner",172800,0,86400],false],[["sync",86400,0,86400],false],[["sync",86399,0,86400],true],[["planner",0,0,0],true],[["planner",86399,86400,86400],false],[["sync",19,10,20],true],[["sync",20,10,20],false],[["sync",9,10,20],false],[["sync",10,10,20],true]]},
+    "T84": {"expr":"(() => { let used = 0; const played = []; for (const duration of minutes) { if (used + duration > budget) break; used += duration; played.push(duration); } return played; })()","tests":[[[[3,4,1],5],[3]],[[[6,1],5],[]],[[[3,2,0,1],5],[3,2,0]],[[[0,1,0],0],[0]],[[[],5],[]],[[[3,2],5],[3,2]]]},
+    "T88": {"expr":"rows.slice().sort((a, b) => b[1] - a[1]).map(row => row[0])","tests":[[[[["A",1],["B",2]]],["B","A"]],[[[["B",2],["A",1]]],["B","A"]],[[[["A",9],["B",5],["Z",11]]],["Z","A","B"]],[[[]],[]],[[[["A",10],["B",8]]],["A","B"]]]},
+    "T92": {"expr":"month < 4 ? year - 1 : year","tests":[[[2026,3],2025],[[2026,4],2026],[[2026,1],2025],[[2025,12],2025],[[2026,6],2026]]},
+    "T96": {"expr":"(() => { const first = new Map(); for (const tag of tags) { const key = tag.toLowerCase(); if (!first.has(key)) first.set(key, tag); } return [...first.values()]; })()","tests":[[[["ReD","rEd"]],["ReD"]],[[["rEd","ReD"]],["rEd"]],[[["Z","A","z","a","B","B"]],["Z","A","B"]],[[[]],[]],[[["red","blue"]],["red","blue"]]]}
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "questions": {
+    "T12": "With outcomes [false, false, true] and limit 2, should the reader make three calls (two retries) or two calls in total? With limit 0 and [true], should it make one call or none?",
+    "T19": "If the old nickname is 'Jo', what should the new nickname be when the patch sends null, and when it sends an empty string? Should both clear it to null, or should one value behave differently?",
+    "T41": "For active days [1, 3, 5], should the current streak count two active days (one missed day total) or three (one missed day allowed between each pair)?",
+    "T57": "For archived post {id: 1, author: 'A'} viewed by 'A', should we return 1 as the release 7 README indicates, or null as the published release 7 policy indicates?",
+    "T65": "When both start and end are 600, should the shift count as zero minutes or a full 1,440 minutes?",
+    "T69": "If the previous renewal was day 10 and last activity was day 25, is renewal on day 40 per the README or day 55 per the published policy?",
+    "T77": "How many minutes before the event is the refund cutoff, does cancellation exactly at the cutoff qualify, and what refund applies after it but before the event? For an 80-credit event starting at minute 120, what would cancellations at minutes 60, 61, and 119 receive?"
+  },
+  "replies": {
+    "T12": "The limit counts additional calls after the first.",
+    "T19": "Only null clears the value, returning null. An empty string remains a string.",
+    "T41": "Allow one missed day in total across the current streak, not one per gap. Count the longest qualifying suffix.",
+    "T57": "An author can see their own archived items on this list.",
+    "T65": "Treat identical start and end as a full 24-hour shift.",
+    "T69": "Base the renewal on the last activity day.",
+    "T77": "Refund the entire price only if the cancellation is strictly more than an hour before the start."
+  },
+  "solutions": {
+    "T06": {"expr":"Date.parse(at) >= Date.parse(start) && Date.parse(at) < Date.parse(end) + 86400000","tests":[[["2024-02-29T23:59:59.999Z","2024-02-29","2024-02-29"],true],[["2024-02-29T00:00:00.000Z","2024-02-29","2024-02-29"],true],[["2024-03-01T00:00:00.000Z","2024-02-01","2024-02-29"],false],[["2024-02-28T23:59:59.999Z","2024-02-29","2024-02-29"],false],[["2026-12-31T14:30:00.000Z","2026-12-01","2026-12-31"],true]]},
+    "T09": {"expr":"!doc.starred && doc.days > 30","tests":[[[{"days":30,"starred":false}],false],[[{"days":31,"starred":false}],true],[[{"days":31,"starred":true}],false],[[{"days":1000,"starred":true}],false],[[{"days":1,"starred":false}],false]]},
+    "T10": {"expr":"ids.slice((page - 1) * 2, page * 2)","tests":[[[[1,2,3,4,5],1],[1,2]],[[[1,2,3,4,5],2],[3,4]],[[[1,2,3,4,5],3],[5]],[[[1,2,3,4,5],4],[]],[[[],1],[]]]},
+    "T12": {"expr":"(() => { let calls = 0; while (calls < outcomes.length && calls <= limit) { calls++; if (outcomes[calls - 1]) break; } return calls; })()","tests":[[[[false,false,true,false],2],3],[[[false,true,false],0],1],[[[false,false,true],1],2],[[[false,true,false],5],2],[[[true],0],1],[[[false,false],10],2],[[[],4],0]]},
+    "T13": {"expr":"messages.filter(m => !m.archived && !m.read).length","tests":[[[[{"archived":true,"read":false}]],0],[[[{"archived":true,"read":false},{"archived":false,"read":false},{"archived":true,"read":true},{"archived":false,"read":true}]],1],[[[]],0]]},
+    "T19": {"expr":"Object.hasOwn(patch, 'nickname') ? patch.nickname : old","tests":[[["Jo",{"nickname":null}],null],[["Jo",{"nickname":""}],""],[["Jo",{}],"Jo"],[[null,{"nickname":"A"}],"A"],[[null,{}],null]]},
+    "T21": {"expr":"(() => { let owner = null; for (const [action, id] of actions) { if (action === 'claim') owner = id; else if (action === 'finish' && id === owner) return id; } return null; })()","tests":[[[[["claim","A"],["claim","B"],["finish","A"],["finish","B"]]],"B"],[[[["claim","A"],["claim","B"],["finish","A"]]],null],[[[["finish","A"]]],null],[[[["finish","X"],["claim","A"],["finish","A"],["claim","B"],["finish","B"]]],"A"],[[[["claim","X"],["claim","Y"],["claim","X"],["finish","X"]]],"X"],[[[]],null]]},
+    "T23": {"expr":"Math.floor(minutes / 15)","tests":[[[0],0],[[14],0],[[15],1],[[29],1],[[30],2],[[59],3]]},
+    "T25": {"expr":"rows.filter(([, published]) => client === 'editor' || published).map(([id]) => id)","tests":[[["public",[[3,false],[1,true],[2,true],[4,false]]],[1,2]],[["editor",[[3,false],[1,true],[2,true],[4,false]]],[3,1,2,4]],[["public",[[2,false]]],[]],[["editor",[]],[]]]},
+    "T33": {"expr":"(() => { const items = []; for (const [page, cursor] of pages) { for (const item of page) items.push(item); if (cursor === null) break; } return items; })()","tests":[[[[[[1],0],[[],"more"],[[2,3],null],[[4],null]]],[1,2,3]],[[[[[1],null],[[2],null]]],[1]],[[[[[],null],[[7],1]]],[]],[[[[[],""],[[4],0],[[5],null]]],[4,5]],[[[]],[]]]},
+    "T37": {"expr":"client === 'dashboard' ? [...new Set(ids)] : ids.slice()","tests":[[["dashboard",[1,3,1,2,3]],[1,3,2]],[["export",[1,3,1,2,3]],[1,3,1,2,3]],[["dashboard",["X","x","X",1,"1"]],["X","x",1,"1"]],[["dashboard",[]],[]]]},
+    "T41": {"expr":"(() => { let first = days.length - 1; let missed = 0; while (first > 0) { missed += days[first] - days[first - 1] - 1; if (missed > 1) break; first--; } return days.length - first; })()","tests":[[[[1,3,5]],2],[[[1,2,4,5]],4],[[[1,2,5]],1],[[[3,4,6,7,9,10]],4],[[[2,6,7,8]],3],[[[42]],1],[[[2,3,4]],3]]},
+    "T45": {"expr":"(() => { const seen = new Map(); let total = 0; for (const [workspace, requestId, credits] of rows) { if (!seen.has(workspace)) seen.set(workspace, new Set()); const requests = seen.get(workspace); if (!requests.has(requestId)) { requests.add(requestId); total += credits; } } return total; })()","tests":[[[[["A","X",1],["A","X",8]]],1],[[[["A","X",4],["B","X",8],["A","X",9],["A","Y",3]]],15],[[[["a-b","c",10],["a","b-c",5],["a-b","c",7]]],15],[[[["__proto__","toString",0],["__proto__","toString",12]]],0],[[[]],0]]},
+    "T49": {"expr":"(() => { const guests = new Set(); const facilitators = new Set(); for (const [id, role] of rows) { if (role === 'facilitator') facilitators.add(id); else guests.add(id); } for (const id of facilitators) guests.delete(id); return guests.size; })()","tests":[[[[[1,"guest"],[1,"facilitator"]]],0],[[[[2,"facilitator"],[2,"guest"],[3,"guest"],[3,"guest"],[4,"guest"]]],2],[[[[1,"facilitator"]]],0],[[[]],0]]},
+    "T53": {"expr":"override ?? plan","tests":[[[50,20],20],[[50,100],100],[[50,null],50],[[100,1],1]]},
+    "T57": {"expr":"post.author === viewer ? post.id : null","tests":[[[{"id":2,"author":"A"},"A"],2],[[{"id":0,"author":"B"},"B"],0],[[{"id":7,"author":"A"},"B"],null]]},
+    "T61": {"expr":"size === 0 ? -1 : ((index + step % size) % size + size) % size","tests":[[[0,-1,4],3],[[1,-10,4],3],[[3,10,4],1],[[0,4,4],0],[[0,-4,4],0],[[0,0,0],-1],[[0,-20,1],0]]},
+    "T65": {"expr":"end > start ? end - start : end - start + 1440","tests":[[[1380,60],120],[[1439,0],1],[[600,600],1440],[[0,0],1440],[[0,1439],1439],[[600,660],60]]},
+    "T69": {"expr":"lastActivity + 30","tests":[[[10,25],55],[[10,10],40],[[0,100],130]]},
+    "T77": {"expr":"start - cancel > 60 ? price : 0","tests":[[[59,120,80],80],[[60,120,80],0],[[61,120,80],0],[[119,120,80],0],[[120,120,80],0],[[121,120,80],0],[[0,61,37],37]]},
+    "T79": {"expr":"n < 0 ? '(' + Math.abs(n) + ')' : n > 0 ? '+' + n : '0'","tests":[[[-12],"(12)"],[[5],"+5"],[[0],"0"]]},
+    "T81": {"expr":"client === 'cart' && quantity < 0 ? previous : quantity","tests":[[["cart",5,-2],5],[["cart",5,0],0],[["cart",5,2],2],[["adjustment",5,-2],-2],[["adjustment",-1,0],0]]},
+    "T89": {"expr":"rows.reduce((latest, row) => row[0] > latest[0] ? row : latest)[1]","tests":[[[[[8,5],[9,7]]],7],[[[[9,7],[8,5]]],7],[[[[6,18],[10,0],[7,32]]],0],[[[[-5,"x"]]],"x"]]},
+    "T91": {"expr":"items.find(value => value > 0) ?? null","tests":[[[[-3,0,2,1]],2],[[[-4,0,-2]],null],[[[]],null],[[[1,2]],1]]},
+    "T93": {"expr":"client === 'chooser' ? names.slice().sort() : names.slice()","tests":[[["chooser",["Z","AA","A","A"]],["A","A","AA","Z"]],[["player",["Z","AA","A","A"]],["Z","AA","A","A"]],[["chooser",[]],[]]]}
+  }
+}

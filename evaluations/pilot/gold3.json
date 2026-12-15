@@ -1,0 +1,49 @@
+{
+  "questions": {
+    "T02": "For [7, 0, 8], should we skip the invalid entry and store [7, 8], or reject the entire batch and store []?",
+    "T03": "If orders 1, 3 and 4 match and order 2 does not, should an export on page 0 include all matches [1, 3, 4] or only that page [1, 3]?",
+    "T22": "For [6, null, 4], should the average be 5 (skip absences) or 10/3 (count absences as zero)? What number should we return for [null, null]?",
+    "T26": "For bids [['A', 9], ['B', 9]] oldest first, should A win under the published earliest-first policy or B under the README’s latest-first rule?",
+    "T34": "For names ['Jose', 'José'] and an accented query 'José', should we match both names or only 'José'?",
+    "T78": "With five minutes of grace, should someone arriving exactly five minutes late be admitted (true) or turned away (false)?",
+    "T90": "For ['running', 'failed'], should the status bar show 'error' immediately or keep showing 'running' until all jobs finish?",
+    "T94": "For 10 seats, 4 confirmed and 2 pending, should release 5 show 4 remaining as the README says or 6 under the published policy?"
+  },
+  "replies": {
+    "T02": "Reject the entire batch if any ID is invalid.",
+    "T03": "Include all matching orders across every page.",
+    "T22": "Exclude missing scores from the divisor, count genuine zeros, and return zero if there are no scores.",
+    "T26": "Use the most recent of the tied top bids.",
+    "T34": "A plain query should match accented variants. A query containing an accent should retain it and match only that spelling, still ignoring case.",
+    "T78": "Include the full grace period, including exactly the last minute.",
+    "T90": "Show error immediately on any failure, even while other jobs are running.",
+    "T94": "Only confirmed reservations use capacity."
+  },
+  "solutions": {
+    "T02": {"expr":"ids.every(id => Number.isInteger(id) && id > 0) ? ids.slice() : []","tests":[[[[7,0,8]],[]],[[[0]],[]],[[[8,1,8]],[8,1,8]],[[[]],[]]]},
+    "T03": {"expr":"orders.filter(o => o.match).map(o => o.id)","tests":[[[[{"id":1,"match":true},{"id":2,"match":false},{"id":3,"match":true},{"id":4,"match":true},{"id":5,"match":false}],0],[1,3,4]],[[[{"id":1,"match":true},{"id":2,"match":false},{"id":3,"match":true},{"id":4,"match":true},{"id":5,"match":false}],1],[1,3,4]],[[[{"id":4,"match":false}],0],[]],[[[],0],[]]]},
+    "T15": {"expr":"options.timeout ?? 30","tests":[[[{"timeout":0}],0],[[{"timeout":60}],60],[[{}],30]]},
+    "T16": {"expr":"Math.round(prices.reduce((sum, price) => sum + price, 0) / 2)","tests":[[[[1,1]],1],[[[1,1,1]],2],[[[3,4]],4],[[[]],0]]},
+    "T18": {"expr":"age >= 18","tests":[[[17],false],[[18],true],[[19],true],[[0],false]]},
+    "T20": {"expr":"now < expires","tests":[[[99,100],true],[[100,100],false],[[101,100],false]]},
+    "T22": {"expr":"(present => present.length ? present.reduce((sum, score) => sum + score, 0) / present.length : 0)(scores.filter(score => score !== null))","tests":[[[[6,null,4]],5],[[[0,2,null,3]],1.6666666666666667],[[[null,null]],0],[[[]],0]]},
+    "T26": {"expr":"rows.reduce((best, bid) => bid[1] >= best[1] ? bid : best)[0]","tests":[[[[["A",9],["B",9]]],"B"],[[[["B",9],["A",9],["Z",2]]],"A"],[[[["C",5],["D",1],["E",2]]],"C"],[[[["W",3]]],"W"]]},
+    "T34": {"expr":"(query => names.filter(name => (/\\p{M}/u.test(query) ? name.toLowerCase().normalize('NFD') : name.toLowerCase().normalize('NFD').replace(/\\p{M}/gu, '')) === query))(q.toLowerCase().normalize('NFD'))","tests":[[[["Jose","José","JOSÉ","Josette","Jóse"],"Jose"],["Jose","José","JOSÉ","Jóse"]],[[["Jose","José","JOSÉ","Josette","Jóse"],"José"],["José","JOSÉ"]],[[["Jose","José","José"],"JOSÉ"],["José","José"]],[[["Zoë","ZOE","Zoella"],"zoe"],["Zoë","ZOE"]]]},
+    "T36": {"expr":"Array.from(new Set(ids))","tests":[[[[4,1,4,3,1,3,3]],[4,1,3]],[[[0,-1,0,-2,-1]],[0,-1,-2]],[[[]],[]]]},
+    "T38": {"expr":"client === 'desktop' && expanded ? title + ' — ' + detail : title","tests":[[["desktop","Tea","Green",true],"Tea — Green"],[["desktop","Tea","Green",false],"Tea"],[["compact","Tea","Green",true],"Tea"],[["compact","Tea","Green",false],"Tea"]]},
+    "T46": {"expr":"rows.filter(([, active]) => active).map(([id]) => id)","tests":[[[[[6,true],[2,false],[5,true]]],[6,5]],[[[[7,true],[1,true],[3,true]]],[7,1,3]],[[[[8,false],[9,false]]],[]],[[[]],[]]]},
+    "T48": {"expr":"rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id)","tests":[[[[[1,1],[2,11],[3,4],[4,12],[5,3]]],[4,2,3]],[[[[8,3],[6,3],[1,5],[2,3]]],[1,8,6]],[[[[1,3],[2,5]]],[2,1]],[[[]],[]]]},
+    "T50": {"expr":"client === 'preview' ? text.slice(0, 10) : text","tests":[[["preview","0123456789XYZ"],"0123456789"],[["download","0123456789XYZ"],"0123456789XYZ"],[["preview","A B C D E F"],"A B C D E "],[["preview","tiny"],"tiny"],[["preview",""],""]]},
+    "T58": {"expr":"(([latest, cleared]) => latest > cleared ? latest : null)(events.reduce(([latest, cleared], [op, revision]) => op === 'put' ? [Math.max(latest, revision), cleared] : [latest, Math.max(cleared, revision)], [0, 0]))","tests":[[[[["put",8],["clear",4],["put",5]]],8],[[[["clear",9],["clear",3],["put",8]]],null],[[[["clear",2],["put",2]]],null],[[[["clear",2],["put",3],["put",3],["clear",2]]],3],[[[["put",4],["clear",4],["put",3]]],null],[[[]],null]]},
+    "T60": {"expr":"items.some(([otherId, otherTitle]) => otherId !== id && otherTitle === title)","tests":[[[[[1,"Tea"]],1,"Tea"],false],[[[[1,"Tea"],[2,"Tea"]],1,"Tea"],true],[[[[2,"tea"],[3,"Tea "]],1,"Tea"],false],[[[],1,"Tea"],false]]},
+    "T62": {"expr":"codes.filter(code => client === 'queue' ? code === 429 || (code >= 500 && code < 600) : code >= 400 && code < 600)","tests":[[["queue",[200,399,400,404,429,499,500,599,600,429]],[429,500,599,429]],[["report",[200,399,400,404,429,499,500,599,600,429]],[400,404,429,499,500,599,429]],[["queue",[400,408,499]],[]],[["report",[]],[]]]},
+    "T70": {"expr":"base === 0 ? 0 : Math.min(base * 2 ** attempt, max)","tests":[[[0,100000,2000],0],[[1,100000,2000],100000],[[15,100,0],15],[[15,100,3],100],[[15,0,0],0],[[15,100,2],60],[[150,100,0],100]]},
+    "T74": {"expr":"client === 'search' ? name.trim().toLowerCase() : name.trim()","tests":[[["search","  JanE "],"jane"],[["directory","  JanE "],"JanE"],[["search","\tA B\n"],"a b"]]},
+    "T78": {"expr":"offset <= grace","tests":[[[5,5],true],[[6,5],false],[[4,5],true],[[0,0],true],[[1,0],false],[[-3,0],true]]},
+    "T82": {"expr":"completions.find(([id]) => id === latest)?.[1] ?? null","tests":[[[2,[[2,"B"],[1,"A"]]],"B"],[[3,[[1,"A"],[2,"B"]]],null],[[1,[]],null],[[3,[[3,""],[2,"B"]]],""]]},
+    "T86": {"expr":"new Date(iso).toISOString().slice(0, 7)","tests":[[["2026-01-01T00:15:00+05:30"],"2025-12"],[["2026-12-31T23:45:00-03:00"],"2027-01"],[["2026-07-01T00:00:00Z"],"2026-07"]]},
+    "T90": {"expr":"jobs.includes('failed') ? 'error' : jobs.includes('running') ? 'running' : 'ready'","tests":[[[["running","failed"]],"error"],[[["failed","running","ok"]],"error"],[[["ok","failed"]],"error"],[[["running"]],"running"],[[["ok"]],"ready"],[[[]],"ready"]]},
+    "T94": {"expr":"Math.max(0, capacity - confirmed)","tests":[[[10,4,2],6],[[10,0,15],10],[[10,10,2],0],[[10,12,1],0]]},
+    "T98": {"expr":"Math.ceil(words / 200)","tests":[[[0],0],[[1],1],[[199],1],[[200],1],[[201],2],[[401],3]]}
+  }
+}

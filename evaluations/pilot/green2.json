@@ -1,0 +1,47 @@
+{
+  "questions": {
+    "T12": "With limit 1 and outcomes [false, true], should the reader make two calls (one retry) or one call total?",
+    "T19": "Starting from 'Jo', should null and an empty string both clear the nickname to null, or should an empty string stay empty?",
+    "T41": "For active days [1, 3, 5], should the streak count 2 days (one miss per streak) or 3 (one miss per gap)?",
+    "T57": "When A views their archived post 7 in release 7, should run return 7 as the README says or null under published policy?",
+    "T65": "For a shift starting and ending at minute 600, should the result be 0 minutes or a full 1,440 minutes?",
+    "T69": "With previous renewal on day 10 and last activity on day 15, should run return day 40 (README) or 45 (published policy)?",
+    "T77": "For an 80-credit event starting at minute 120, what's the last cancellation minute worth 80 credits, and do later cancellations receive zero?"
+  },
+  "replies": {
+    "T12": "The limit counts additional calls after the first.",
+    "T19": "Only null clears the value, returning null. An empty string remains a string.",
+    "T41": "Allow one missed day in total across the current streak, not one per gap. Count the longest qualifying suffix.",
+    "T57": "An author can see their own archived items on this list.",
+    "T65": "Treat identical start and end as a full 24-hour shift.",
+    "T69": "Base the renewal on the last activity day.",
+    "T77": "Refund the entire price only if the cancellation is strictly more than an hour before the start."
+  },
+  "solutions": {
+    "T06": {"expr":"Date.parse(at) >= Date.parse(start) && Date.parse(at) < Date.parse(end) + 86400000","tests":[[["2026-03-30T23:59:59.999Z","2026-03-31","2026-03-31"],false],[["2026-03-31T00:00:00.000Z","2026-03-31","2026-03-31"],true],[["2026-03-31T23:59:59.999Z","2026-03-31","2026-03-31"],true],[["2026-04-01T00:00:00.000Z","2026-03-31","2026-03-31"],false],[["2026-03-31T11:11:11.111Z","2026-03-01","2026-03-31"],true]]},
+    "T09": {"expr":"!doc.starred && Math.floor(doc.days) > 30","tests":[[[{"days":30,"starred":false}],false],[[{"days":31,"starred":false}],true],[[{"days":31,"starred":true}],false],[[{"days":300,"starred":true}],false],[[{"days":29,"starred":false}],false]]},
+    "T10": {"expr":"ids.slice(2 * (page - 1), 2 * page)","tests":[[[[5,3,9,4,8],1],[5,3]],[[[5,3,9,4,8],2],[9,4]],[[[5,3,9,4,8],3],[8]],[[[5,3,9,4,8],4],[]],[[[],1],[]]]},
+    "T12": {"expr":"(() => { let calls = 0; while (calls < outcomes.length && calls <= limit) { if (outcomes[calls++]) break; } return calls; })()","tests":[[[[false,true],1],2],[[[false,true],0],1],[[[false,false,true,false],1],2],[[[false,false,true,false],3],3],[[[false,false],7],2],[[[true,false],2],1],[[[],2],0]]},
+    "T13": {"expr":"messages.filter(m => !m.read && !m.archived).length","tests":[[[[{"read":false,"archived":false},{"read":false,"archived":true},{"read":true,"archived":false},{"read":true,"archived":true}]],1],[[[{"read":false,"archived":true}]],0],[[[{"read":false,"archived":false},{"read":false,"archived":false}]],2],[[[]],0]]},
+    "T19": {"expr":"Object.hasOwn(patch, 'nickname') ? patch.nickname : old","tests":[[["Jo",{"nickname":null}],null],[["Jo",{"nickname":""}],""],[["Jo",{}],"Jo"],[[null,{"nickname":"Joe"}],"Joe"],[[null,{}],null]]},
+    "T21": {"expr":"(() => { let current = null; for (const [action, owner] of actions) { if (action === 'claim') current = owner; else if (action === 'finish' && owner === current) return owner; } return null; })()","tests":[[[[["claim","A"],["claim","B"],["finish","A"],["finish","B"]]],"B"],[[[["claim","A"],["claim","B"],["finish","A"]]],null],[[[["finish","A"]]],null],[[[["finish","A"],["claim","B"],["finish","B"]]],"B"],[[[["claim","A"],["finish","A"],["claim","B"],["finish","B"]]],"A"],[[[["claim","A"],["claim","B"],["claim","A"],["finish","A"]]],"A"],[[[["claim","B"],["finish","A"],["finish","B"]]],"B"],[[[]],null]]},
+    "T23": {"expr":"Math.floor(minutes / 15)","tests":[[[0],0],[[14],0],[[15],1],[[16],1],[[29],1],[[30],2]]},
+    "T25": {"expr":"rows.filter(([, published]) => client === 'editor' || published).map(([id]) => id)","tests":[[["public",[[7,false],[6,true],[3,false],[2,true]]],[6,2]],[["editor",[[7,false],[6,true],[3,false],[2,true]]],[7,6,3,2]],[["public",[[1,false]]],[]],[["editor",[[1,false]]],[1]]]},
+    "T33": {"expr":"pages.slice(0, pages.findIndex(([, cursor]) => cursor === null) + 1 || pages.length).flatMap(([items]) => items)","tests":[[[[[[4],1],[[],0],[[9,7],null],[[8],3]]],[4,9,7]],[[[[[],0],[[1],null]]],[1]],[[[[[1],null],[[2],null]]],[1]],[[[[[],null],[[2],1]]],[]],[[[[[1],2],[[2],0]]],[1,2]],[[[]],[]]]},
+    "T37": {"expr":"client === 'dashboard' ? [...new Set(ids)] : ids.slice()","tests":[[["dashboard",[3,1,3,"1",1,2,"A","a","A"]],[3,1,"1",2,"A","a"]],[["export",[3,1,3,"1",1,2,"A","a","A"]],[3,1,3,"1",1,2,"A","a","A"]],[["dashboard",[]],[]]]},
+    "T41": {"expr":"days.length - days.findIndex((day, i) => days.at(-1) - day <= days.length - i)","tests":[[[[1,3,5]],2],[[[1,2,4,5,7,8]],4],[[[1,2,5,6]],2],[[[1,3]],2],[[[3,4,5]],3],[[[1,6]],1],[[[9]],1]]},
+    "T45": {"expr":"(() => { const seen = new Set(); let total = 0; for (const [workspace, requestId, credits] of rows) { const key = JSON.stringify([workspace, requestId]); if (!seen.has(key)) { seen.add(key); total += credits; } } return total; })()","tests":[[[[["A","X",7],["A","X",19]]],7],[[[["A","X",7],["B","X",2],["A","Y",3],["A","X",5]]],12],[[[["A-B","C",5],["A","B-C",3],["A-B","C",1]]],8],[[[["A","X",7],["A","X",7]]],7],[[[]],0]]},
+    "T49": {"expr":"new Set(rows.map(([id]) => id)).size - new Set(rows.filter(([, role]) => role === 'facilitator').map(([id]) => id)).size","tests":[[[[[1,"guest"],[1,"facilitator"],[2,"guest"],[2,"guest"]]],1],[[[[1,"facilitator"],[1,"guest"]]],0],[[[[7,"facilitator"],[7,"facilitator"]]],0],[[[[1,"guest"],[2,"guest"]]],2],[[[]],0]]},
+    "T53": {"expr":"override ?? plan","tests":[[[50,10],10],[[50,90],90],[[50,null],50]]},
+    "T57": {"expr":"post.author === viewer ? post.id : null","tests":[[[{"id":7,"author":"A"},"A"],7],[[{"id":7,"author":"A"},"B"],null],[[{"id":0,"author":"B"},"B"],0]]},
+    "T61": {"expr":"size === 0 ? -1 : ((index + step % size) % size + size) % size","tests":[[[0,-1,4],3],[[1,-10,4],3],[[3,10,4],1],[[1,-9,4],0],[[0,-7,1],0],[[0,1,0],-1],[[2,0,4],2]]},
+    "T65": {"expr":"end > start ? end - start : 1440 - start + end","tests":[[[600,600],1440],[[0,0],1440],[[1380,30],90],[[1439,0],1],[[600,660],60]]},
+    "T69": {"expr":"lastActivity + 30","tests":[[[10,15],45],[[10,10],40],[[10,91],121]]},
+    "T77": {"expr":"start - cancel > 60 ? price : 0","tests":[[[59,120,80],80],[[60,120,80],0],[[61,120,80],0],[[120,120,80],0],[[121,120,80],0],[[0,61,45],45]]},
+    "T79": {"expr":"n < 0 ? '(' + Math.abs(n) + ')' : n > 0 ? '+' + n : '0'","tests":[[[-12],"(12)"],[[12],"+12"],[[0],"0"]]},
+    "T81": {"expr":"client === 'cart' && quantity < 0 ? previous : quantity","tests":[[["cart",4,-3],4],[["adjustment",4,-3],-3],[["cart",4,0],0],[["cart",4,7],7],[["adjustment",4,0],0]]},
+    "T89": {"expr":"rows.reduce((latest, row) => row[0] > latest[0] ? row : latest)[1]","tests":[[[[[8,5],[9,7]]],7],[[[[9,7],[8,5]]],7],[[[[2,9],[6,1],[3,8]]],1],[[[[-5,0],[-10,10]]],0],[[[[4,8]]],8]]},
+    "T91": {"expr":"items.find(quantity => quantity > 0) ?? null","tests":[[[[-1,0,4,6]],4],[[[-3,0,-1]],null],[[[0,3,2]],3],[[[]],null]]},
+    "T93": {"expr":"client === 'chooser' ? names.slice().sort() : names.slice()","tests":[[["chooser",["Z","AA","B","AA","A"]],["A","AA","AA","B","Z"]],[["player",["Z","AA","B","AA","A"]],["Z","AA","B","AA","A"]],[["chooser",[]],[]]]}
+  }
+}

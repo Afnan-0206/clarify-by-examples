@@ -1,0 +1,51 @@
+{
+  "questions": {
+    "T14": "For deliveries [1,A], [1,A], [2,A], should A get events 1 and 2 once each or just the first notification per batch?",
+    "T17": "If B and A each have 5 points and B arrived first, should ties preserve [B,A] or sort alphabetically as [A,B]?",
+    "T35": "For searches dog, cat, dog from oldest to newest, should repeating dog move it first [dog,cat] or leave its original position [cat,dog]?",
+    "T47": "For a 50-credit purchase paid with 20 store credits and 30 cash, should the customer earn 5 points on the total or 3 on cash?",
+    "T51": "For scores [0.5, 0.5], should the game show 1 by rounding the total (README) or 2 by rounding each score (published policy)?",
+    "T59": "If `report` is taken, should the next upload use `report-1` or `report (1)`, incrementing the suffix until free?",
+    "T63": "When saving [\"Hi\",\"hi\"], should the editor keep both as the README specifies or only \"Hi\" under the published policy?",
+    "T71": "With bibs A, B, C, D finishing in 8, 9, 10, 10 seconds, should results show [A,B,C] or include tied D as [A,B,C,D]?",
+    "T75": "When now and expiry both equal minute 5, should the session be valid as the Release 6 README says or invalid under the published policy?"
+  },
+  "replies": {
+    "T14": "Keep the first occurrence of each distinct event and recipient pair.",
+    "T17": "Break ties by ascending ID.",
+    "T35": "Move repeated terms to the front using the latest occurrence. Keep at most three distinct terms.",
+    "T47": "Only cash paid earns points. Compute total minus credit before rounding down.",
+    "T51": "Round each score to the nearest integer, halves up, before summing.",
+    "T59": "Append a dash and the smallest free positive integer to the full supplied stem.",
+    "T63": "Use case-insensitive grouping, preserving the first spelling.",
+    "T71": "Include every finisher tied with the third person, preserving input order.",
+    "T75": "Use an exclusive upper bound. It expires at the exact minute shown."
+  },
+  "solutions": {
+    "T01": {"expr":"((q) => q ? items.filter(s => s.includes(q)) : [])(term.trim())","tests":[[[["a","b",""],""],[]],[[["a","b"]," \t\n "],[]],[[["AX","xb","zzz","ax","xb"]," x "],["xb","ax","xb"]],[[[],"x"],[]],[[["ax","ab"],"x"],["ax"]]]},
+    "T04": {"expr":"new Set(rows.map(row => JSON.stringify(row))).size","tests":[[[[["A","x"],["A","x"],["B","x"],["A","X"]]],3],[[[["a:b","c"],["a","b:c"]]],2],[[[]],0],[[[["A","x"],["A","x"]]],1]]},
+    "T14": {"expr":"(() => { const seen = new Set(); return events.filter(pair => { const key = JSON.stringify(pair); if (seen.has(key)) return false; seen.add(key); return true; }); })()","tests":[[[[[1,"A"],[1,"A"],[2,"A"]]],[[1,"A"],[2,"A"]]],[[[[3,"B"],[2,"B"],[3,"A"],[3,"B"],[3,"A"]]],[[3,"B"],[2,"B"],[3,"A"]]],[[[]],[]],[[[[1,"A"]]],[[1,"A"]]]]},
+    "T17": {"expr":"rows.slice().sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0)).map(([id]) => id)","tests":[[[[["B",5],["A",5]]],["A","B"]],[[[["B",1],["C",10],["A",1],["D",10]]],["C","D","A","B"]],[[[]],[]],[[[["B",3],["A",1]]],["B","A"]]]},
+    "T27": {"expr":"((n, k) => String((n + k - 1n) / k))(BigInt(total), BigInt(size))","tests":[[["0","4"],"0"],[["7","3"],"3"],[["9007199254740993","2"],"4503599627370497"],[["1000000000000000000000001","1000000000000000000000000"],"2"],[["1000000000000000000000000","1"],"1000000000000000000000000"],[["6","3"],"2"]]},
+    "T29": {"expr":"((sorted, mid) => sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2)(values.slice().sort((a, b) => a - b), Math.floor(values.length / 2))","tests":[[[[3,10,1]],3],[[[2,11,1,9]],5.5],[[[-1,-4]],-2.5],[[[7]],7],[[[1,2,3]],2]]},
+    "T31": {"expr":"client === 'receipt' ? Math.round(minor / 100) : minor / 100","tests":[[["receipt",149],1],[["receipt",150],2],[["receipt",151],2],[["ledger",150],1.5],[["ledger",149],1.49],[["receipt",0],0],[["ledger",100],1]]},
+    "T35": {"expr":"[...new Set(terms.slice().reverse())].slice(0, 3)","tests":[[[["dog","cat","dog"]],["dog","cat"]],[[["oak","dog","cat","fox","cat","cat"]],["cat","fox","dog"]],[[["a","a"]],["a"]],[[[]],[]],[[["dog","cat"]],["cat","dog"]]]},
+    "T39": {"expr":"start + 1440 + before - after","tests":[[[1380,60,120],2760],[[1740,-300,-360],3240],[[1110,330,330],2550],[[1080,360,330],2550],[[0,60,60],1440]]},
+    "T43": {"expr":"rows.filter(([, type, hidden]) => !hidden && (type === 'comment' || type === 'post')).map(([id]) => id)","tests":[[[[[9,"system",false],[4,"post",false],[3,"comment",true],[1,"comment",false],[2,"post",true],[6,"other",false]]],[4,1]],[[[[1,"system",false]]],[]],[[[]],[]],[[[[1,"comment",false]]],[1]]]},
+    "T47": {"expr":"Math.floor((total - credit) / 10)","tests":[[[50,20],3],[[50,1],4],[[29,19],1],[[29,20],0],[[30,30],0],[[19,0],1],[[50,0],5]]},
+    "T51": {"expr":"scores.reduce((sum, score) => sum + Math.round(score), 0)","tests":[[[[0.5,0.5]],2],[[[0.49,0.49]],0],[[[1.5,2.6,4.1]],9],[[[]],0],[[[1,2]],3]]},
+    "T55": {"expr":"(s.toLowerCase().match(/[a-z0-9]+/g) || []).join('-')","tests":[[["...Hi_ - THERE!!42---"],"hi-there-42"],[["!! --?*"],""],[["One_2\t3"],"one-2-3"],[[""],""],[["Hello World"],"hello-world"]]},
+    "T59": {"expr":"(() => { const reserved = new Set(used); if (!reserved.has(name)) return name; let i = 1; while (reserved.has(name + '-' + i)) i++; return name + '-' + i; })()","tests":[[["report",["report"]],"report-1"],[["report",["report","report-1","report-3"]],"report-2"],[["report-1",["report","report-1","report-1-1"]],"report-1-2"],[["report",["report-1"]],"report"],[["report",["notes"]],"report"]]},
+    "T63": {"expr":"(() => { const seen = new Set(); return tags.filter(tag => { const key = tag.toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; }); })()","tests":[[[["Hi","hi"]],["Hi"]],[[["tag","Blue","TAG","Blue","blue","Red"]],["tag","Blue","Red"]],[[["a","A"]],["a"]],[[[]],[]],[[["Hi","Hi"]],["Hi"]]]},
+    "T67": {"expr":"raw.trim().replace(/^@/, '').replace(/[A-Z]/g, ch => ch.toLowerCase())","tests":[[["  @Al_FoO-9. "],"al_foo-9."],[["@@ABC@D"],"@abc@d"],[["Te@St"],"te@st"],[[""],""],[[" @ "],""],[["  "],""],[[" AL "],"al"]]},
+    "T71": {"expr":"finishers.filter(([, time], i) => i < 3 || time === finishers[2][1]).map(([bib]) => bib)","tests":[[[[["A",8],["B",9],["C",10],["D",10]]],["A","B","C","D"]],[[[[9,3],[3,5],[7,5],[2,5],[1,5],[4,8]]],[9,3,7,2,1]],[[[[1,1],[2,2],[3,3],[4,4]]],[1,2,3]],[[[]],[]],[[[[1,1],[2,2]]],[1,2]]]},
+    "T73": {"expr":"/[,\"\\r\\n]/.test(name) ? '\"' + name.replace(/\"/g, '\"\"') + '\"' : name","tests":[[["Doe, Jo"],"\"Doe, Jo\""],[["a\"b\""],"\"a\"\"b\"\"\""],[["a\nb"],"\"a\nb\""],[["a,\"b\"\r\nc"],"\"a,\"\"b\"\"\r\nc\""],[[" plain "]," plain "],[[""],""],[["Ada"],"Ada"]]},
+    "T75": {"expr":"now < until","tests":[[[5,5],false],[[6,5],false],[[0,1],true],[[4,5],true]]},
+    "T83": {"expr":"value >= 0 && value <= 100","tests":[[[-1],false],[[0],true],[[1],true],[[99],true],[[100],true],[[101],false],[[50],true]]},
+    "T85": {"expr":"slots.filter(slot => slot !== null).length","tests":[[[[0,false,"",null]],3],[[[null,null]],0],[[[0,1,null,false,true,"q",""]],6],[[[]],0],[[[1,null,2]],2]]},
+    "T87": {"expr":"Math.min(client === 'nightly' ? 3 : 1, slots)","tests":[[["nightly",5],3],[["nightly",3],3],[["nightly",2],2],[["nightly",1],1],[["nightly",0],0],[["manual",5],1],[["manual",0],0],[["manual",1],1]]},
+    "T95": {"expr":"rows.filter(([, match]) => match).map(([id]) => id)","tests":[[[[[1,false],[2,true],[3,true]]],[2,3]],[[[[8,true],[6,false],[4,true],[3,false],[1,true]]],[8,4,1]],[[[[1,false]]],[]],[[[]],[]],[[[[1,true],[2,false]]],[1]]]},
+    "T97": {"expr":"new Set(text).size","tests":[[["😀"],1],[["😀😁😀"],2],[["😄aA😄A"],3],[["éé"],3],[[""],0],[["abba"],2]]},
+    "T99": {"expr":"client === 'v2' && update.label === null ? null : (update.label ?? previous)","tests":[[["v2","Sam",{"label":null}],null],[["legacy","Sam",{"label":null}],"Sam"],[["v2","Sam",{}],"Sam"],[["v2","Sam",{"label":""}],""],[["legacy","Sam",{"label":""}],""],[["v2","Sam",{"label":"Lee"}],"Lee"],[["legacy","Sam",{"label":"Lee"}],"Lee"],[["legacy","Sam",{}],"Sam"]]}
+  }
+}

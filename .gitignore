@@ -1,0 +1,13 @@
+# Generated archives and local runs
+*.zip
+/releases/
+/dist/
+/coverage/
+node_modules/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

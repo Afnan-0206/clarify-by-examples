@@ -1,0 +1,51 @@
+{
+  "questions": {
+    "T14": "If [1,A], [1,A], [1,B], [2,A] arrive in order, should we deliver [1,A], [1,B], [2,A] once per pair, only [1,A], [1,B] once per recipient, only [1,A], [2,A] once per event, or another list?",
+    "T17": "If B and A each have 8 points and B arrives first, should the IDs be [B,A] in input order, [A,B] alphabetically, or ordered another way?",
+    "T35": "For searches dog, cat, dog from oldest to newest, should repeating dog move it to the front [dog, cat], keep its original position [cat, dog], or follow another rule?",
+    "T47": "On a 50-credit purchase paid with 20 store credits and 30 cash, should the customer earn 5 points on the full total, 3 on cash only, 0 for using store credit, or some other amount?",
+    "T51": "For two contributions of 1.5, should the results page show 3 as the README specifies by rounding the sum, 4 as the published policy specifies by rounding each contribution, or another value?",
+    "T59": "If report, report-1 and report-3 are reserved, should another report become report-2 using the first free suffix, report-4 using the next highest suffix, or a different name?",
+    "T63": "For tags [Hi, hi, Hi], should the editor save [Hi, hi] per the README's exact comparison, [Hi] per the published case-insensitive policy, or a different result?",
+    "T71": "If bibs A, B, C, D, E finish in that order with times 10, 10, 11, 11, 12, should we show [A,B,C] capped at three, [A,B,C,D] including everyone tied with third place, [A,B,C,D,E] for the first three distinct times, or another list?",
+    "T75": "At UTC minute 5, should a token expiring at minute 5 still be valid as the release 6 README says, or already invalid as the release 6 published policy says?"
+  },
+  "replies": {
+    "T14": "Keep the first occurrence of each distinct event and recipient pair.",
+    "T17": "Break ties by ascending ID.",
+    "T35": "Move repeated terms to the front using the latest occurrence. Keep at most three distinct terms.",
+    "T47": "Only cash paid earns points. Compute total minus credit before rounding down.",
+    "T51": "Round each score to the nearest integer, halves up, before summing.",
+    "T59": "Append a dash and the smallest free positive integer to the full supplied stem.",
+    "T63": "Use case-insensitive grouping, preserving the first spelling.",
+    "T71": "Include every finisher tied with the third person, preserving input order.",
+    "T75": "Use an exclusive upper bound. It expires at the exact minute shown."
+  },
+  "solutions": {
+    "T01": {"expr":"term.trim() === \"\" ? [] : items.filter(s => s.includes(term.trim()))","tests":[[[[],""],[]],[[["ax","","x"],""],[]],[[["a"," b ",""]," \t  "],[]],[[["A","a","Aa","aa","X","a"]," a "],["a","Aa","aa","a"]]]},
+    "T04": {"expr":"new Set(rows.map(([account, email]) => JSON.stringify([account, email]))).size","tests":[[[[["A","x"],["B","x"],["A","x"]]],2],[[[["A","x"],["A","X"],["A","x "],["a","x"]]],4],[[[["a:b","c"],["a","b:c"],["a|b","c"],["a","b|c"]]],4],[[[]],0]]},
+    "T14": {"expr":"(() => {\n  const seen = new Set();\n  return events.filter(pair => {\n    const key = JSON.stringify(pair);\n    if (seen.has(key)) return false;\n    seen.add(key);\n    return true;\n  });\n})()","tests":[[[[[1,"A"],[1,"A"],[1,"B"],[2,"A"]]],[[1,"A"],[1,"B"],[2,"A"]]],[[[[2,"B"],[1,"A"],[2,"B"],[3,"A"],[1,"A"]]],[[2,"B"],[1,"A"],[3,"A"]]],[[[]],[]]]},
+    "T17": {"expr":"rows.slice().sort(([idA, a], [idB, b]) => b - a || idA.localeCompare(idB)).map(([id]) => id)","tests":[[[[["B",8],["A",8]]],["A","B"]],[[[["A",8],["B",8]]],["A","B"]],[[[["B",3],["Z",10],["D",3],["A",3],["C",5]]],["Z","C","A","B","D"]],[[[]],[]]]},
+    "T27": {"expr":"String((BigInt(total) + BigInt(size) - 1n) / BigInt(size))","tests":[[["0","3"],"0"],[["1","3"],"1"],[["7","3"],"3"],[["9007199254740993","2"],"4503599627370497"],[["1000000000000000000000000000001","1000000000000000000000000000000"],"2"],[["1000000000000000000000000000000","10"],"100000000000000000000000000000"]]},
+    "T29": {"expr":"(() => {\n  const sorted = values.slice().sort((a, b) => a - b);\n  const middle = Math.floor(sorted.length / 2);\n  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;\n})()","tests":[[[[10,1,2]],2],[[[7,10,1,2]],4.5],[[[-1,-6]],-3.5],[[[8]],8],[[[1,3,3,3,7]],3]]},
+    "T31": {"expr":"client === \"receipt\" ? Math.round(minor / 100) : minor / 100","tests":[[["receipt",149],1],[["receipt",150],2],[["receipt",151],2],[["receipt",0],0],[["ledger",149],1.49],[["ledger",150],1.5],[["ledger",151],1.51]]},
+    "T35": {"expr":"[...new Set(terms.slice().reverse())].slice(0, 3)","tests":[[[["dog","cat","dog"]],["dog","cat"]],[[["a","b","c","d","a","d"]],["d","a","c"]],[[["a","a","a","a"]],["a"]],[[["a","b","c","d"]],["d","c","b"]],[[[]],[]]]},
+    "T39": {"expr":"start + 1440 + before - after","tests":[[[300,-300,-240],1680],[[240,-240,-300],1740],[[-600,600,630],810],[[-330,330,330],1110]]},
+    "T43": {"expr":"rows.filter(([, type, isPrivate]) => !isPrivate && (type === \"comment\" || type === \"post\")).map(([id]) => id)","tests":[[[[[3,"system",false],[9,"post",false],[5,"comment",true],[1,"comment",false],[2,"post",true],[7,"other",false]]],[9,1]],[[[[1,"system",false]]],[]],[[[[3,"post",true],[4,"comment",true]]],[]]]},
+    "T47": {"expr":"Math.floor((total - credit) / 10)","tests":[[[50,20],3],[[50,50],0],[[20,1],1],[[29,9],2],[[9,0],0]]},
+    "T51": {"expr":"scores.reduce((sum, score) => sum + Math.round(score), 0)","tests":[[[[1.5,1.5]],4],[[[0.4,0.4]],0],[[[0.5]],1],[[[1.49,2.5,3.51]],8],[[[]],0]]},
+    "T55": {"expr":"s.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-|-$/g, \"\")","tests":[[["---New!!   Feed_v2.#"],"new-feed-v2"],[["A--B   C..D"],"a-b-c-d"],[["123"],"123"],[["@@@"],""],[[""],""]]},
+    "T59": {"expr":"(() => {\n  const reserved = new Set(used);\n  if (!reserved.has(name)) return name;\n  let n = 1;\n  while (reserved.has(name + \"-\" + n)) n++;\n  return name + \"-\" + n;\n})()","tests":[[["report",["report","report-1","report-3"]],"report-2"],[["report",["report"]],"report-1"],[["report",["report-1","reporting"]],"report"],[["report-1",["report-1","report-2","report-1-1"]],"report-1-2"],[["report",["report-3","report","report-2","report-1"]],"report-4"]]},
+    "T63": {"expr":"(() => {\n  const seen = new Set();\n  return tags.filter(tag => {\n    const folded = tag.toLowerCase();\n    if (seen.has(folded)) return false;\n    seen.add(folded);\n    return true;\n  });\n})()","tests":[[[["Hi","hi","Hi"]],["Hi"]],[[["hi","HI","Hi"]],["hi"]],[[["Zoo","run","zoo","BB","RUN","bb"]],["Zoo","run","BB"]],[[["a"," a","A"]],["a"," a"]],[[[]],[]]]},
+    "T67": {"expr":"raw.trim().replace(/^@/, \"\").replace(/[A-Z]/g, c => c.toLowerCase())","tests":[[[" @AL.x-1_! "],"al.x-1_!"],[["@@A"],"@a"],[["A@B"],"a@b"],[["@"],""],[[""],""],[["   "],""]]},
+    "T71": {"expr":"finishers.filter(([, time], index) => index < 3 || time === finishers[2][1]).map(([bib]) => bib)","tests":[[[[["A",10],["B",10],["C",11],["D",11],["E",12]]],["A","B","C","D"]],[[[[8,10],[2,11],[5,12],[1,13]]],[8,2,5]],[[[[8,10],[5,11],[3,11],[1,11],[2,11],[9,12]]],[8,5,3,1,2]],[[[[2,10],[1,10],[4,10],[3,10]]],[2,1,4,3]],[[[]],[]]]},
+    "T73": {"expr":"/[,\"\\r\\n]/.test(name) ? '\"' + name.replace(/\"/g, '\"\"') + '\"' : name","tests":[[["Smith, Ada"],"\"Smith, Ada\""],[["a\"b\"c"],"\"a\"\"b\"\"c\""],[["a\nb"],"\"a\nb\""],[["a\r\nb"],"\"a\r\nb\""],[["\"a,b\"\nc"],"\"\"\"a,b\"\"\nc\""],[[" Ada "]," Ada "],[[""],""]]},
+    "T75": {"expr":"now < until","tests":[[[5,5],false],[[4,5],true],[[6,5],false],[[0,0],false]]},
+    "T83": {"expr":"value >= 0 && value <= 100","tests":[[[-1],false],[[0],true],[[1],true],[[99],true],[[100],true],[[101],false]]},
+    "T85": {"expr":"slots.filter(slot => slot !== null).length","tests":[[[[0,false,"",null,1,"a",true]],6],[[[0]],1],[[[false]],1],[[[""]],1],[[[null,null]],0],[[[]],0]]},
+    "T87": {"expr":"Math.min(client === \"nightly\" ? 3 : 1, slots)","tests":[[["nightly",0],0],[["nightly",1],1],[["nightly",2],2],[["nightly",3],3],[["nightly",10],3],[["manual",0],0],[["manual",3],1],[["manual",10],1]]},
+    "T95": {"expr":"rows.filter(([, isMatch]) => isMatch).map(([id]) => id)","tests":[[[[[1,false],[2,true],[3,true]]],[2,3]],[[[[9,true],[8,false],[2,true],[7,false],[1,true]]],[9,2,1]],[[[[8,false],[1,false]]],[]],[[[[8,true],[1,true]]],[8,1]],[[[]],[]]]},
+    "T97": {"expr":"new Set(text).size","tests":[[["😀😀"],1],[["😀😃😀"],2],[["A😀aA"],3],[["éé"],3],[[""],0]]},
+    "T99": {"expr":"update?.label === undefined || (client === \"legacy\" && update.label === null) ? previous : update.label","tests":[[["v2","Sam",{"label":null}],null],[["legacy","Sam",{"label":null}],"Sam"],[["v2","Sam",{}],"Sam"],[["legacy","Sam",{}],"Sam"],[["v2","Sam",{"label":""}],""],[["legacy","Sam",{"label":""}],""],[["v2","Sam",{"label":"Al"}],"Al"],[["legacy","Sam",{"label":"Al"}],"Al"]]}
+  }
+}

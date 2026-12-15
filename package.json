@@ -1,0 +1,16 @@
+{
+  "name": "clarify-by-example",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Clarify ambiguous software tickets with concrete examples and verify the agreed behavior.",
+  "repository": "github:Afnan-0206/clarify-by-examples",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node tools/demo.mjs",
+    "test": "node --test tools/repository.test.mjs evaluations/compare.test.mjs evaluations/trial.test.mjs evaluations/replay.test.mjs",
+    "validate": "node evaluations/trial.mjs validate",
+    "score": "node evaluations/score.mjs",
+    "check": "npm test && npm run validate && npm run score",
+    "bundle": "node tools/bundle.mjs"
+  }
+}

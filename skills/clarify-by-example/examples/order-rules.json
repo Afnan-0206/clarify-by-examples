@@ -1,0 +1,20 @@
+{
+  "rules": ["first", "last", "newest"],
+  "cases": [
+    {
+      "id": "newer-first",
+      "input": [{"id":"A","updated":8},{"id":"B","updated":3}],
+      "outputs": ["A", "B", "A"]
+    },
+    {
+      "id": "newer-last",
+      "input": [{"id":"B","updated":3},{"id":"A","updated":8}],
+      "outputs": ["B", "A", "A"]
+    },
+    {
+      "id": "single",
+      "input": [{"id":"A","updated":8}],
+      "outputs": ["A", "A", "A"]
+    }
+  ]
+}

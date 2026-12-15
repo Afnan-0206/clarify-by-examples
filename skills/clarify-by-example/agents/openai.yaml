@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clarify by Example"
+  short_description: "Find ambiguous rules and verify changes with examples"
+  default_prompt: "Use $clarify-by-example to check this request against the project, clarify any consequential choice, and show how to verify the result."

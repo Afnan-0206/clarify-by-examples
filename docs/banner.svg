@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">Clarify by Example</title>
+  <desc id="desc">A CSV export can include the visible page or every matching row. The selected rule becomes a regression test.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#354562"/></pattern>
+    <linearGradient id="bg"><stop stop-color="#101728"/><stop offset="1" stop-color="#152039"/></linearGradient>
+  </defs>
+  <rect width="1200" height="290" rx="22" fill="url(#bg)"/>
+  <rect x="595" y="16" width="580" height="258" fill="url(#dots)"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <path d="M57 66h37m-37 10h24" stroke="#65e5b6" stroke-width="5" stroke-linecap="round"/>
+    <text x="111" y="78" fill="#80edc4" font-size="17" font-weight="700" letter-spacing="3">AGENT SKILL  /  02</text>
+    <text x="52" y="150" font-weight="700" font-size="54" letter-spacing="-2" fill="#f5f8ff">Clarify by Example</text>
+    <text x="55" y="201" font-size="24" fill="#c8d4e8">One decision. One test that proves it.</text>
+    <g stroke-width="3" fill="none">
+      <path d="M784 145h30q20 0 20-20V94q0-18 18-18h31" stroke="#8293ae"/>
+      <path d="M784 145h30q20 0 20 20v31q0 18 18 18h31" stroke="#65e5b6"/>
+    </g>
+    <rect x="620" y="112" width="170" height="66" rx="12" fill="#24314d" stroke="#627797"/>
+    <text x="705" y="152" font-size="21" fill="#f5f8ff" text-anchor="middle">Export CSV</text>
+    <rect x="879" y="44" width="262" height="64" rx="12" stroke="#627797" fill="#1b2944"/>
+    <text x="904" y="84" fill="#c8d4e8" font-size="22">10 visible rows</text>
+    <rect x="879" y="182" width="262" height="64" rx="12" stroke="#65e5b6" stroke-width="2" fill="#123837"/>
+    <text x="904" y="222" fill="#9df9d6" font-size="22" font-weight="700">32 matches</text>
+    <path d="m1089 213 8 8 16-17" stroke="#65e5b6" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

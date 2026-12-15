@@ -1,0 +1,47 @@
+{
+  "questions": {
+    "T02": "For an import of [7, 0, 9], should we store both valid IDs [7, 9], reject the entire batch [], or stop at the first invalid entry and store [7]?",
+    "T03": "Suppose the displayed IDs are [1, 2, 3, 4, 5], only ID 2 fails the filter, and the user is on page 1 (the second page). Should the export contain all matches [1, 3, 4, 5], only the current filtered page [4, 5], or something else?",
+    "T22": "For [4, null, 6], should absences be excluded (5) or count as zero (10/3)? What numeric value should be returned for an all-absent class or an empty list?",
+    "T26": "The v4 README favors the latest tied bidder and the published policy favors the earliest. If A bids 10 and then B bids 10, should A or B win?",
+    "T78": "With a five-minute grace period, should someone arriving exactly five minutes late still be admitted, or should eligibility end at that instant?",
+    "T90": "When one job has failed and another is still running, should the status be 'error' immediately or stay 'running' until the remaining job finishes?",
+    "T94": "The release 5 README counts pending reservations against capacity, but the published policy only counts confirmed ones. With 10 seats, 4 confirmed and 2 pending, should the counter show 4 or 6 available?"
+  },
+  "replies": {
+    "T02": "Reject the entire batch if any ID is invalid.",
+    "T03": "Include all matching orders across every page.",
+    "T22": "Exclude missing scores from the divisor, count genuine zeros, and return zero if there are no scores.",
+    "T26": "Use the most recent of the tied top bids.",
+    "T78": "Include the full grace period, including exactly the last minute.",
+    "T90": "Show error immediately on any failure, even while other jobs are running.",
+    "T94": "Only confirmed reservations use capacity."
+  },
+  "solutions": {
+    "T02": {"expr":"ids.every(id => Number.isInteger(id) && id > 0) ? ids.slice() : []","tests":[[[[7,0,9]],[]],[[[0,1]],[]],[[[8,3,8]],[8,3,8]],[[[4,0]],[]],[[[0]],[]],[[[]],[]]]},
+    "T03": {"expr":"orders.filter(order => order.match).map(order => order.id)","tests":[[[[{"id":1,"match":true},{"id":2,"match":false},{"id":3,"match":true},{"id":4,"match":true},{"id":5,"match":true}],1],[1,3,4,5]],[[[{"id":1,"match":true},{"id":2,"match":false},{"id":3,"match":true},{"id":4,"match":true},{"id":5,"match":true}],0],[1,3,4,5]],[[[{"id":9,"match":true},{"id":3,"match":true},{"id":1,"match":false}],2],[9,3]],[[[{"id":1,"match":false}],0],[]],[[[],0],[]]]},
+    "T15": {"expr":"options.timeout ?? 30","tests":[[[{"timeout":0}],0],[[{}],30],[[{"timeout":120}],120]]},
+    "T16": {"expr":"Math.round(prices.reduce((sum, price) => sum + price, 0) / 2)","tests":[[[[1,1]],1],[[[5,3,7]],8],[[[3]],2],[[[4,6]],5],[[[]],0]]},
+    "T18": {"expr":"age >= 18","tests":[[[17],false],[[18],true],[[19],true],[[0],false]]},
+    "T20": {"expr":"now < expires","tests":[[[4,5],true],[[5,5],false],[[6,5],false],[[0,0],false]]},
+    "T22": {"expr":"(present => present.length ? present.reduce((sum, score) => sum + score, 0) / present.length : 0)(scores.filter(score => score !== null))","tests":[[[[4,null,6]],5],[[[null,0,5]],2.5],[[[1,0,null,0]],0.3333333333333333],[[[null,null]],0],[[[0]],0],[[[]],0]]},
+    "T26": {"expr":"rows.reduce((winner, bid) => bid[1] >= winner[1] ? bid : winner)[0]","tests":[[[[["A",10],["B",10]]],"B"],[[[["Z",8],["A",2],["B",8],["C",6]]],"B"],[[[["C",9],["B",8],["A",8]]],"C"],[[[["A",5]]],"A"]]},
+    "T34": {"expr":"(fold => names.filter(name => fold(name) === fold(q)))(word => word.toLowerCase().normalize('NFD').replace(/\\p{M}/gu, ''))","tests":[[[["José","Jose","JOSE","Joseph","José"],"Jose"],["José","Jose","JOSE","José"]],[[["Andre","André","Andrea"],"ANDRÉ"],["Andre","André"]],[[["Anna","Ann","An"],"aNN"],["Ann"]],[[["João","Joao","John"],"joao"],["João","Joao"]],[[[],"José"],[]]]},
+    "T36": {"expr":"[...new Set(ids)]","tests":[[[[1,2,1,3,2]],[1,2,3]],[[[0,-1,0,7,-1]],[0,-1,7]],[[[3,3,3]],[3]],[[[]],[]]]},
+    "T38": {"expr":"client === 'desktop' && expanded ? title + ' — ' + detail : title","tests":[[["desktop","Tea","Green",true],"Tea — Green"],[["desktop","Tea","Green",false],"Tea"],[["compact","Tea","Green",true],"Tea"],[["compact","Tea","Green",false],"Tea"]]},
+    "T46": {"expr":"rows.filter(([, active]) => active).map(([id]) => id)","tests":[[[[[6,true],[2,false],[5,true]]],[6,5]],[[[[8,false],[7,true],[0,true],[9,true]]],[7,0,9]],[[[[9,false]]],[]],[[[]],[]]]},
+    "T48": {"expr":"rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id)","tests":[[[[[3,20],[1,10],[4,40],[2,30]]],[4,2,3]],[[[[9,5],[1,9],[8,5],[7,5]]],[1,9,8]],[[[[4,7],[3,7],[2,7],[1,7]]],[4,3,2]],[[[[2,6],[1,10]]],[1,2]],[[[]],[]]]},
+    "T50": {"expr":"client === 'preview' ? text.slice(0, 10) : text","tests":[[["preview","0123456789ABC"],"0123456789"],[["download","0123456789ABC"],"0123456789ABC"],[["preview","a b c d e f"],"a b c d e "],[["preview","0123456789"],"0123456789"],[["preview","short"],"short"],[["preview",""],""]]},
+    "T58": {"expr":"(([latest, cleared]) => latest > cleared ? latest : null)(events.reduce(([latest, cleared], [op, revision]) => op === 'put' ? [Math.max(latest, revision), cleared] : [latest, Math.max(cleared, revision)], [0, 0]))","tests":[[[[["put",5],["clear",4]]],5],[[[["clear",8],["put",7]]],null],[[[["clear",8],["clear",3],["put",8]]],null],[[[["put",5],["put",3],["clear",3]]],5],[[[["put",4],["clear",4],["put",4]]],null],[[[["clear",4],["put",5],["put",5],["clear",4]]],5],[[[["put",7],["clear",9],["put",8],["put",10],["clear",9]]],10],[[[]],null]]},
+    "T60": {"expr":"items.some(([otherId, otherTitle]) => otherId !== id && otherTitle === title)","tests":[[[[[1,"A"]],1,"A"],false],[[[[1,"A"],[2,"A"]],1,"A"],true],[[[[2,"a"],[3," A"]],1,"A"],false],[[[[1,"B"],[2,"A"]],1,"A"],true],[[[],1,"A"],false]]},
+    "T62": {"expr":"codes.filter(code => code >= 400 && code < 600 && (client === 'report' || code === 429 || code >= 500))","tests":[[["queue",[200,399,400,401,429,499,500,503,599,600,429,404]],[429,500,503,599,429]],[["report",[200,399,400,401,429,499,500,503,599,600,429,404]],[400,401,429,499,500,503,599,429,404]],[["queue",[400,404,428,430]],[]],[["report",[200,302]],[]],[["queue",[]],[]]]},
+    "T70": {"expr":"base === 0 ? 0 : Math.min(max, base * 2 ** attempt)","tests":[[[0,100000,2000],0],[[1,100000,2000],100000],[[10,1000,0],10],[[10,1000,2],40],[[10,35,2],35],[[1,100000,16],65536],[[1,100000,17],100000],[[1,0,2000],0],[[9,5,0],5]]},
+    "T74": {"expr":"client === 'search' ? name.trim().toLowerCase() : name.trim()","tests":[[["search","  JaNe Doe  "],"jane doe"],[["directory","  JaNe Doe  "],"JaNe Doe"],[["search","\tÉVA\n"],"éva"],[["directory","\tÉVA\n"],"ÉVA"],[["directory","   "],""]]},
+    "T78": {"expr":"offset <= grace","tests":[[[-1,5],true],[[0,0],true],[[1,0],false],[[4,5],true],[[5,5],true],[[6,5],false]]},
+    "T82": {"expr":"completions.find(([id]) => id === latest)?.[1] ?? null","tests":[[[2,[[2,"new"],[1,"old"]]],"new"],[[3,[[2,"old"],[1,"older"]]],null],[[3,[[2,"B"],[3,"C"],[1,"A"]]],"C"],[[1,[]],null],[[2,[[2,""],[1,"A"]]],""]]},
+    "T86": {"expr":"new Date(iso).toISOString().slice(0, 7)","tests":[[["2026-01-01T00:30:00+02:00"],"2025-12"],[["2026-12-31T22:00:00-02:00"],"2027-01"],[["2024-03-01T00:15:00+05:30"],"2024-02"],[["2026-05-01T00:00:00Z"],"2026-05"],[["2026-06-15T09:10:00-07:00"],"2026-06"]]},
+    "T90": {"expr":"jobs.includes('failed') ? 'error' : jobs.includes('running') ? 'running' : 'ready'","tests":[[[["failed","running"]],"error"],[[["ok","running","failed"]],"error"],[[["ok","failed"]],"error"],[[["failed"]],"error"],[[["ok","running"]],"running"],[[["ok","ok"]],"ready"],[[[]],"ready"]]},
+    "T94": {"expr":"Math.max(0, capacity - confirmed)","tests":[[[10,4,2],6],[[10,0,11],10],[[10,10,1],0],[[10,12,0],0],[[0,0,4],0]]},
+    "T98": {"expr":"Math.ceil(words / 200)","tests":[[[0],0],[[1],1],[[199],1],[[200],1],[[201],2],[[400],2],[[401],3]]}
+  }
+}
