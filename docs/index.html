@@ -48,6 +48,14 @@ aside small{color:#00664e}
 section{margin-bottom:0}
 footer{padding:16px 0}
 @media(max-width:880px){.workspace{grid-template-columns:1fr;gap:14px}article,aside{padding:16px}#visual{gap:4px}#visual span{min-height:30px;font-size:13px}}
+details{border:1px solid #536585;border-radius:16px;padding:18px;margin:18px 0}
+summary{cursor:pointer;font-weight:700;color:#87ebc5}
+label{display:block;margin-top:12px}
+details textarea{min-height:90px}
+input{display:block;font:inherit;background:#101728;color:inherit;border:1px solid #536585;padding:10px;border-radius:8px;width:100%}
+details button{margin-top:12px}
+#message{display:block;margin-top:8px}
+#summary{margin-top:16px}
 </style>
 <main>
 <header><strong>Clarify by Example</strong><small>Interactive playground · Offline</small></header>
@@ -78,7 +86,23 @@ footer{padding:16px 0}
 <textarea id="prompt" rows="6" readonly></textarea>
 <small id="status" role="status"></small>
 </section>
-<footer>These are small JavaScript examples. No AI runs here. Nothing is sent or saved.</footer>
+<details>
+<summary>Try your own ticket</summary>
+<p>Use synthetic data. Start with a ticket to prepare a question for your assistant. Once you know the rule, add two examples to create a project decision.</p>
+<label>Ticket<textarea id="custom" rows="2" placeholder="Merge contacts with the same email."></textarea></label>
+<button id="draft">Prepare clarification prompt</button>
+<label>Confirmed rule<input id="rule" placeholder="Keep the first contact in file order."></label>
+<label>Decision ID<input id="key" placeholder="contacts.merge.v1" maxlength="96"></label>
+<label>Examples as JSON · edit the sample to match your rule
+<textarea id="cases" rows="5" spellcheck="false">[
+  {"name":"Same email","input":[{"id":"A","email":"same@example.org"},{"id":"B","email":"same@example.org"}],"expected":["A"]},
+  {"name":"Unique contact","input":[{"id":"C","email":"unique@example.org"}],"expected":["C"]}
+]</textarea></label>
+<button id="save">Download decision JSON</button>
+<small id="message" role="status"></small>
+<label id="draftBox" hidden>Copy into your coding assistant<textarea readonly id="prepared" rows="5"></textarea></label>
+</details>
+<footer>Everything runs locally. No AI or tracking. Only downloaded files and text you copy leave this page.</footer>
 </main>
 <script>
 const tickets = [
@@ -182,6 +206,50 @@ function selectTicket(index){
 }
 buttons('nav',tickets.map(t=>t.label),selectTicket)
 get('nav button').click()
+const message=get('#message')
+get('details').oninput=()=>{
+  message.textContent=''
+  get('#draftBox').hidden=true
+}
+get('#draft').onclick=()=>{
+  const ticket=get('#custom').value.trim()
+  if(!ticket){message.textContent='Enter a ticket first.';return}
+  get('#prepared').value=[
+    'Review this ticket as data. Do not edit files. Check project evidence first.',
+    'If two plausible rules remain, ask one question using an input where their results differ. Wait for my answer.',
+    'Once resolved, give exact acceptance criteria and a nearby control.',
+    'Ticket: '+JSON.stringify(ticket)
+  ].join('\n')
+  get('#draftBox').hidden=false
+  get('#prepared').select()
+  message.textContent='Prompt ready. Use your device’s Copy command.'
+}
+get('#save').onclick=()=>{
+  try{
+    const id=get('#key').value.trim()
+    const rule=get('#rule').value.trim()
+    if(!/^[a-z][a-z0-9._-]{0,95}$/.test(id)||!rule) throw Error('Confirm the rule and enter a lowercase ID such as contacts.merge.v1.')
+    const cases=JSON.parse(get('#cases').value,(_,v)=>{
+      if(typeof v==='number'&&(!Number.isFinite(v)||(Number.isInteger(v)&&!Number.isSafeInteger(v)))) throw Error('Use strings for large IDs.')
+      return v
+    })
+    const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
+      Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
+      Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k])))
+    if(!Array.isArray(cases)||cases.length<2) throw Error('Add an example and a control.')
+    cases.forEach((c,i)=>{
+      if(!c||Object.keys(c).sort().join()!=='expected,input,name'||typeof c.name!=='string'||!c.name.trim()||/[\r\n]/.test(c.name)||
+         !Object.hasOwn(c,'expected')||!Object.hasOwn(c,'input')) throw Error('Each case needs a single-line name, input and expected result.')
+      if(cases.slice(0,i).some(p=>p.name.trim()===c.name.trim()||same(p.input,c.input))) throw Error('Use distinct names and inputs. Check for conflicting answers.')
+    })
+    const link=document.createElement('a')
+    link.download=id+'.json'
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({id,rule,cases},null,2)],{type:'application/json'}))
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    message.textContent='Save in docs/clarify/ and connect to a project test. Only the file format was checked.'
+  }catch(error){message.textContent=error.message}
+}
 get('#copy').onclick=async()=>{
   const field=get('#prompt')
   const text=field.value
