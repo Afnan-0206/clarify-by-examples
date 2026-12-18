@@ -29,19 +29,51 @@ ul{padding:0;list-style:none;margin:8px 0 16px}
 textarea{width:100%;padding:14px;color:inherit;background:#101728;border:1px solid #536585;border-radius:10px;font:15px/1.5 system-ui;resize:vertical;margin-top:10px}
 footer{font-size:14px;color:#b6c5de}
 @media(max-width:520px){#choices{grid-template-columns:1fr}section{padding:14px}button{padding:10px}textarea{min-height:240px}}
+main{width:min(96%,1060px)}
+body{background:radial-gradient(ellipse at top right,#183b40,transparent 55%),#0d1423;min-height:100vh}
+header strong:before{content:'◆';margin-right:10px}
+header strong{font-size:20px}
+.workspace{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:24px 0}
+.workspace>*{min-width:0}
+article,aside{padding:26px;border-radius:20px;border:1px solid #364764;background:#141e32}
+aside{background:#f6f4eb;color:#122138}
+aside p{color:#34465d}
+aside small{color:#00664e}
+#visual{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:24px 0}
+#visual span{display:grid;place-items:center;border-radius:6px;background:#dee2df;font:600 15px monospace;min-height:38px}
+#visual span.on{background:#00664e;color:white}
+#visual b{grid-column:1/-1;padding:15px;border-radius:12px;background:#d9ece3;font-size:20px}
+#summary{font-size:26px;letter-spacing:-.03em}
+#choices button{padding:13px}
+section{margin-bottom:0}
+footer{padding:16px 0}
+@media(max-width:880px){.workspace{grid-template-columns:1fr;gap:14px}article,aside{padding:16px}#visual{gap:4px}#visual span{min-height:30px;font-size:13px}}
 </style>
 <main>
-<header><strong>Clarify by Example</strong><small>Offline demo · Sample data</small></header>
+<header><strong>Clarify by Example</strong><small>Interactive playground · Offline</small></header>
 <nav aria-label="Choose a ticket"></nav>
 <noscript>Enable JavaScript to run these examples locally.</noscript>
+<div class="workspace">
+<article>
+<small>01 &nbsp; / &nbsp; Choose the intended behavior</small>
 <h1 id="ticket"></h1>
 <p id="setup"></p>
 <h2 id="question"></h2>
 <div id="choices" role="group" aria-labelledby="question"></div>
 <div aria-live="polite" id="hint">Choose a rule to test both implementations.</div>
-<section hidden>
+</article>
+<aside>
+<small>02 &nbsp; / &nbsp; See the difference</small>
+<h2 id="summary" aria-live="polite"></h2>
+<div id="visual" aria-hidden="true"></div>
+<p id="legend"></p>
+<section hidden style="color:#f8fbff">
 <h2>Two implementations, one decision</h2>
 <ul></ul>
+</section>
+</aside>
+</div>
+<section id="output" hidden>
 <div class="row"><label for="prompt">Try this in your assistant</label><button id="copy">Copy prompt</button></div>
 <textarea id="prompt" rows="6" readonly></textarea>
 <small id="status" role="status"></small>
@@ -102,8 +134,28 @@ function buttons(parent,labels,action){
     group.append(button)
   })
 }
+function preview(t,choice){
+  const csv=t===tickets[0]
+  const selected=choice!==undefined
+  const outputs=t.run.map(run=>run(t.data))
+  get('#summary').textContent=selected?t.show(outputs[choice]):csv?'10 visible · 32 matching':'Two possible outcomes'
+  const nodes=csv?t.data.slice(0,32).map(id=>{
+    const cell=document.createElement('span')
+    cell.textContent=id
+    cell.classList.toggle('on',outputs[choice??1].includes(id))
+    return cell
+  }):outputs.map((result,i)=>{
+    const row=document.createElement('b')
+    row.textContent=(choice===i?'✓ ':'')+t.options[i]+' → '+t.show(result)
+    return row
+  })
+  get('#visual').replaceChildren(...nodes)
+  get('#legend').textContent=csv?(selected?'Green shows the IDs your CSV should contain. Order 33 stays out.':'Green shows the 10 orders on page two. Which IDs should make it into the file?'):t.guard
+}
 function selectTicket(index){
   const t=tickets[index]
+  preview(t)
+  get('#output').hidden=true
   get('#ticket').textContent=t.title
   get('#setup').textContent=t.setup
   get('#question').textContent=t.question
@@ -111,6 +163,8 @@ function selectTicket(index){
   get('#prompt').value=''
   get('#hint').textContent='Choose a rule to test both implementations.'
   buttons('#choices',t.options,choice=>{
+    preview(t,choice)
+    get('#output').hidden=false
     get('section').hidden=false
     get('#status').textContent=''
     get('#hint').textContent=t.checks[choice]+' '+t.guard
