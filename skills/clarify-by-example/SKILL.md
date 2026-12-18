@@ -25,6 +25,8 @@ Start read-only. For explanation, planning, review, verification or audit, leave
 
 ## Resolve intent
 
+At intake, check whether two plausible implementations would give different user-visible results. Watch for scope words (“all”, “current”), tie breakers (“latest”), repeated actions, and boundaries (“over”, “up to”). A keyword alone never warrants a question. If the rule is documented, use it and test the boundary. If a saved example disagrees with the ticket, identify both sources and their scope before changing either.
+
 1. Read the request, relevant decisions and closest applicable contract. Trace the shortest path through code and tests to the result the user sees. Cite a file and symbol for material claims. Distinguish observed results from static inference. Without repository access, use supplied facts and mark hypothetical examples.
 2. Check version, audience and operation before treating sources as conflicting. An explicit request can replace a legacy rule. Existing code or a passing test may encode the defect. For shared code, side effects or conflicts, use [impact analysis](references/impact.md). Consult [decision memory](references/decisions.md) only for relevant prior records or a request to remember.
 3. Hold other conditions fixed and vary the one that changes the answer. Compare outputs, stored state and side effects. Discard interpretations the evidence rules out. **Check precedence** when rules overlap. Try a local exception beyond a general limit. Determine whether that limit is a default, ceiling or floor from evidence, even if a field name suggests the answer.
@@ -44,6 +46,10 @@ While awaiting the first decision, keep that change read-only, including its tes
 Carry confirmed rules forward. An answer for one input may fit multiple rules. Try reversing the input before inferring that “last” means “newest.” Follow up only if the difference still matters.
 
 ## Close the loop
+
+For implementation, put the confirmed example in a discovered project test with a descriptive name. Exercise the actual feature, including its public caller where practical. Keep the assertion independent of the fix. If no test harness exists, offer the smallest runnable check and explain its scope. Do not introduce dependencies solely for this skill.
+
+For pull requests, compare the original expectations with the proposed tests. Look for lost cases, weakened assertions, skipped tests and changes to both the rule and its implementation. Replay the original example against the changed path where safe. Distinguish a deliberate requirement change from an accidental regression. Report missing evidence separately from proven defects.
 
 Turn each decision into a check with starting state, action and exact result. Preserve a nearby case. For the 32-order decision, include an excluded order, compare all matching IDs once each, then change pages. A count alone can hide substitutions.
 
