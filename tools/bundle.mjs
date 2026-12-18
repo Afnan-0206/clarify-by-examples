@@ -8,3 +8,5 @@ mkdirSync(new URL('../dist/', import.meta.url), {recursive:true})
 execFileSync('git', ['-c','core.autocrlf=false','archive','--format=zip','--prefix=clarify-by-example/',
   '--output=dist/clarify-by-example.zip','HEAD:skills/clarify-by-example'], {cwd})
 console.log('Created dist/clarify-by-example.zip from the committed skill at HEAD.')
+execFileSync('git', ['archive','--format=zip','--output=dist/clarify-demo.zip','HEAD:docs','index.html'], {cwd})
+console.log('Created dist/clarify-demo.zip from the committed playground at HEAD.')

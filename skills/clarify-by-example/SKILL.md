@@ -2,7 +2,7 @@
 name: clarify-by-example
 description: Resolve ambiguous software tickets, conflicting specs, and missing acceptance criteria with concrete counterexamples. Inspect the project before asking. Trace decisions to affected callers, regression tests, and observed results. Use for competing interpretations, checking a patch against requirements, or auditing test gaps. Skip routine edits and ordinary debugging with a known expected result.
 metadata:
-  version: "2.0.0"
+  version: "3.0.0"
 ---
 
 # Clarify by Example

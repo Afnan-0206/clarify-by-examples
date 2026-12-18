@@ -1,7 +1,7 @@
 ![Clarify by Example. A CSV export could include ten visible rows or all thirty-two matches.](docs/banner.svg)
 
 [![Checks](https://github.com/Afnan-0206/clarify-by-examples/actions/workflows/checks.yml/badge.svg)](https://github.com/Afnan-0206/clarify-by-examples/actions/workflows/checks.yml)
-[![Release](https://img.shields.io/badge/skill-v2.0.0-176b54)](https://github.com/Afnan-0206/clarify-by-examples/releases/latest)
+[![Source](https://img.shields.io/badge/main-v3.0.0-176b54)](skills/clarify-by-example/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-SKILL.md-405883)](skills/clarify-by-example/SKILL.md)
 
 # Clarify by Example
@@ -22,7 +22,21 @@ If your project already defines the rule, the assistant skips the question.
 
 ## Try without installing
 
-**In a browser** — Download `clarify-demo.zip` from the [release assets](https://github.com/Afnan-0206/clarify-by-examples/releases/latest), unzip it and open `index.html`. From a clone, open [docs/index.html](docs/index.html) locally. Pick an export, import or discount rule. Watch two implementations run, then copy a test prompt. The demo works offline without an account, API key or tracking once downloaded.
+**In a browser** — Open [docs/index.html](docs/index.html) on GitHub, click **Download raw file** and open the saved file in a browser. Choose a sample to compare two implementations. Or expand **Try your own ticket** to prepare a prompt and download a decision file. The page works offline. Your coding assistant interprets the prompt. The browser checks the file format only.
+
+### Keep a decision across edits
+
+Ask your assistant to “Save this confirmed rule in docs/clarify, connect the examples to the real feature and run the regression test.” Use synthetic inputs. Review saved expectations before committing.
+
+Try the included [export test](skills/clarify-by-example/examples/export.test.mjs) in a clone with Node 22+ and no dependencies.
+
+```sh
+npm run regression
+```
+
+All three cases should pass. To see why they matter, run `node --test tools/decision.test.mjs`. It checks that the runner rejects both page-only results and the right number of wrong IDs.
+
+[Connect a project test](docs/connect.md) · [Review changes in CI](docs/pull-requests.md)
 
 **In any chat** — Paste this standalone prompt for a preview of the method.
 
@@ -68,7 +82,7 @@ Start a fresh agent chat and say “Use clarify-by-example to check this ticket 
 <details>
 <summary>Install manually or limit installation to one project</summary>
 
-Download **clarify-by-example.zip** from the [latest release](https://github.com/Afnan-0206/clarify-by-examples/releases/latest). Extract it and copy the entire `clarify-by-example` folder into the directory below. You can also copy [the skill folder](skills/clarify-by-example) from a clone.
+For v3, [download main](https://github.com/Afnan-0206/clarify-by-examples/archive/refs/heads/main.zip) and extract it, or use a clone. Copy the entire [skill folder](skills/clarify-by-example) into the directory below. Older release archives contain the version shown on their tag.
 
 | Assistant | For your user | For one project |
 | --- | --- | --- |
