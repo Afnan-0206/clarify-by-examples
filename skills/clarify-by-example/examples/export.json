@@ -1,0 +1,62 @@
+{
+  "id": "orders.export.v1",
+  "rule": "Export every matching ID once, in source order, regardless of page.",
+  "cases": [
+    {
+      "name": "Page two still includes the first match",
+      "input": {
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded": [
+          3
+        ],
+        "page": 2,
+        "size": 2
+      },
+      "expected": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Page one preserves the filter",
+      "input": {
+        "rows": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded": [
+          3
+        ],
+        "page": 1,
+        "size": 2
+      },
+      "expected": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "No matching rows",
+      "input": {
+        "rows": [
+          1
+        ],
+        "excluded": [
+          1
+        ],
+        "page": 1,
+        "size": 2
+      },
+      "expected": []
+    }
+  ]
+}
