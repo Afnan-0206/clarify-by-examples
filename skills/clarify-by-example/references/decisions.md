@@ -12,6 +12,8 @@ A later explicit request can override an earlier rule. If two active decisions d
 
 ## Saving
 
+With Node 22+ and no existing harness, adapt the [test](../examples/export.test.mjs) to call the real project function. Copy [regression.mjs](../scripts/regression.mjs) and [decision.mjs](../scripts/decision.mjs) together into project test helpers so CI needs no installed skill. Update imports and the JSON path. Run `node --test path/to/export.test.mjs`. The adapter may be async and should return the observed JSON value. For existing frameworks iterate over the cases using native assertions instead. A green sample only verifies the sample.
+
 For an authorized executable decision, use one JSON file per active rule in that folder. Follow the [export example](../examples/export.json). Choose features and versions explicitly, use distinct synthetic inputs and include a nearby control. Include all state that affects the outcome. Use strings for large IDs. Validate with [readDecision](../scripts/decision.mjs). Keep changes to existing expectations visible in review and explain why they changed. Use the existing team log for rationale when appropriate.
 
 Write only when the user requests project memory or explicitly asks to update the decision log. Respect read-only requests. If the project root is unclear or writing is out of scope, offer the proposed entry in the reply. Never write globally, modify agent instructions or persist conversation history.

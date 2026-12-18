@@ -7,7 +7,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "demo": "node tools/demo.mjs",
-    "test": "node --test tools/repository.test.mjs evaluations/compare.test.mjs evaluations/trial.test.mjs evaluations/replay.test.mjs",
+    "test": "node --test tools/repository.test.mjs tools/decision.test.mjs skills/clarify-by-example/examples/export.test.mjs evaluations/compare.test.mjs evaluations/trial.test.mjs evaluations/replay.test.mjs",
     "validate": "node evaluations/trial.mjs validate",
     "score": "node evaluations/score.mjs",
     "check": "npm test && npm run validate && npm run score",
