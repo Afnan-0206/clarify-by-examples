@@ -37,7 +37,7 @@ Use Git and Node.js 22 or newer. There are no dependencies to install.
 | Command | Purpose |
 | --- | --- |
 | `npm run demo` | Watch one example expose a wrong implementation |
-| `npm run regression` | Check the six export and contact cases |
+| `npm run regression` | Check the seven export and contact cases |
 | `npm test` | Test packaging assumptions, comparison logic, trial tools and saved release examples |
 | `npm run validate` | Check each synthetic project against the reference and two defective versions |
 | `npm run score` | Replay the saved pilot and summarize the results |

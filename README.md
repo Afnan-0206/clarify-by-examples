@@ -73,7 +73,7 @@ cd clarify-by-examples
 npm run regression
 ```
 
-Expect six passing cases across [exports](skills/clarify-by-example/examples/export.json) and [contacts](skills/clarify-by-example/examples/contacts.json). Run `npm run demo` to see a different example where reversing a contact import exposes a bug. The first failure in that demo is intentional.
+Expect seven passing cases across [exports](skills/clarify-by-example/examples/export.json) and [contacts](skills/clarify-by-example/examples/contacts.json). Run `npm run demo` to see a different example where reversing a contact import exposes a bug. The first failure in that demo is intentional.
 
 To keep a rule across edits, ask the assistant to save the confirmed examples in `docs/clarify/` and connect them to the real feature. Saving decisions is optional. Your project needs its own tests to enforce them.
 

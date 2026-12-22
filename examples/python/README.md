@@ -13,4 +13,4 @@ The test reads the [original cases](../../skills/clarify-by-example/examples/exp
 relative to its own location. Each case checks the full ordered list.
 Try slicing the result to `[(page - 1) * size : page * size]` in a scratch copy.
 Page two returns only `[4]` and loses the first two matches. Remove the slice
-and rerun to see all three cases pass.
+and rerun to see all four cases pass.

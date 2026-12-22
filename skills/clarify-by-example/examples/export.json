@@ -57,6 +57,29 @@
         "size": 2
       },
       "expected": []
+    },
+    {
+      "name": "Duplicate matching rows appear once in source order",
+      "input": {
+        "rows": [
+          4,
+          3,
+          1,
+          4,
+          3,
+          2
+        ],
+        "excluded": [
+          3
+        ],
+        "page": 2,
+        "size": 2
+      },
+      "expected": [
+        4,
+        1,
+        2
+      ]
     }
   ]
 }

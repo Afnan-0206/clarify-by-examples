@@ -36,7 +36,7 @@ function runAdapter(action) {
 }
 
 test('awaits a delayed adapter for every export case', () => {
-  const result = runAdapter('async ({rows,excluded})=>{await new Promise(resolve=>setTimeout(resolve,5)); return rows.filter(id=>!excluded.includes(id))}')
+  const result = runAdapter('async ({rows,excluded})=>{await new Promise(resolve=>setTimeout(resolve,5)); const hidden=new Set(excluded), seen=new Set(), out=[]; for (const id of rows) { if (!hidden.has(id) && !seen.has(id)) { seen.add(id); out.push(id) } } return out}')
   assert.equal(result.status,0,result.stderr+result.stdout)
   for (const {name} of readDecision(fixture).cases) {
     assert.ok(result.stdout.includes(name),result.stdout)
