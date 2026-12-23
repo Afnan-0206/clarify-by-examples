@@ -4,7 +4,7 @@
 
 | Interest | Start here |
 | --- | --- |
-| First contribution | [Good first issues](https://github.com/Afnan-0206/clarify-by-examples/contribute) |
+| First contribution | [Unassigned good first issues](https://github.com/Afnan-0206/clarify-by-examples/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) |
 | Playground and accessibility | [Offline UI](docs/index.html) and [browser checks](tools/repository.test.mjs) |
 | Regression tests | [Saved example](skills/clarify-by-example/examples/export.json) and [runner tests](tools/decision.test.mjs) |
 | Feedback without code | [Share a first try](https://github.com/Afnan-0206/clarify-by-examples/issues/new?template=first_try.md) |

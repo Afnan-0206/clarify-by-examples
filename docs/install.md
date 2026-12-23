@@ -1,17 +1,17 @@
 # Install Clarify by Example
 
-[Back to the README](../README.md) · [Manual setup](#manual-setup) · [Troubleshooting](#troubleshooting)
+[Try the live demo](https://afnan-0206.github.io/clarify-by-examples/) · [Back to the README](../README.md) · [Manual setup](#manual-setup) · [Troubleshooting](#troubleshooting)
 
 Use a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_install) signed in to GitHub. Run **one** command for your assistant. If you prefer to inspect and copy the files yourself, use manual setup.
 
-These commands pin the [v3.1 source snapshot](https://github.com/Afnan-0206/clarify-by-examples/tree/3f410f7ef6df99ece5c6ad7c2843256a5c0c732e/skills/clarify-by-example) because an unversioned install can select an older tagged release. The pin stays on this revision until you choose another. Check for local changes before replacing an installation.
+These commands pin the [v3.1 source snapshot](https://github.com/Afnan-0206/clarify-by-examples/tree/bf4e9d58fe0868385594018ce4f5b54b361c4e6b/skills/clarify-by-example) because an unversioned install can select an older tagged release. The pin stays on this revision until you choose another. Check for local changes before replacing an installation.
 
 ## Codex
 
 Install for your user account. To limit it to one project, run from the project root and replace `--scope user` with `--scope project`.
 
 ```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df99ece5c6ad7c2843256a5c0c732e --agent codex --scope user
+gh skill install Afnan-0206/clarify-by-examples clarify-by-example@bf4e9d58fe0868385594018ce4f5b54b361c4e6b --agent codex --scope user
 ```
 
 ## Claude Code
@@ -19,7 +19,7 @@ gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df9
 Install for your user account. To limit it to one project, run from the project root and replace `--scope user` with `--scope project`.
 
 ```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df99ece5c6ad7c2843256a5c0c732e --agent claude-code --scope user
+gh skill install Afnan-0206/clarify-by-examples clarify-by-example@bf4e9d58fe0868385594018ce4f5b54b361c4e6b --agent claude-code --scope user
 ```
 
 ## Cursor
@@ -27,7 +27,7 @@ gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df9
 Run from the project root. Cursor and Copilot share the project folder. Install once if you use both.
 
 ```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df99ece5c6ad7c2843256a5c0c732e --agent cursor --scope project
+gh skill install Afnan-0206/clarify-by-examples clarify-by-example@bf4e9d58fe0868385594018ce4f5b54b361c4e6b --agent cursor --scope project
 ```
 
 ## GitHub Copilot
@@ -35,12 +35,12 @@ gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df9
 Run from the project root. Cursor and Copilot share the project folder. Install once if you use both.
 
 ```sh
-gh skill install Afnan-0206/clarify-by-examples clarify-by-example@3f410f7ef6df99ece5c6ad7c2843256a5c0c732e --agent github-copilot --scope project
+gh skill install Afnan-0206/clarify-by-examples clarify-by-example@bf4e9d58fe0868385594018ce4f5b54b361c4e6b --agent github-copilot --scope project
 ```
 
 ## Manual setup
 
-1. [Download the same v3.1 snapshot](https://github.com/Afnan-0206/clarify-by-examples/archive/3f410f7ef6df99ece5c6ad7c2843256a5c0c732e.zip) and extract it.
+1. [Download the same v3.1 snapshot](https://github.com/Afnan-0206/clarify-by-examples/archive/bf4e9d58fe0868385594018ce4f5b54b361c4e6b.zip) and extract it.
 2. Inside the extracted repository, open `skills`. Copy the entire `clarify-by-example` folder into the destination below, creating parent folders as needed.
 3. Check that the path ends in `clarify-by-example/SKILL.md`. Keep the examples, scripts, agents and references alongside it.
 

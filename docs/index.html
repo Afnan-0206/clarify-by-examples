@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Clarify by Example · Try a ticket</title>
+<meta name="description" content="Try four ambiguous coding tickets. Compare two implementations, choose the intended behavior and download test cases for your project.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101728;color:#f8fbff;font:17px/1.5 system-ui,sans-serif}
@@ -69,9 +70,20 @@ input:focus-visible,summary:focus-visible{outline:3px solid #ffda86;outline-offs
 .error{color:#ffb6a5}
 #visual span.on{box-shadow:inset 0 -3px #092c22;font-weight:900;text-decoration:underline}
 @media(max-width:520px){textarea{min-height:110px}textarea,input{font-size:16px}#choices button{min-height:48px}}
+header a,footer a{color:#99f0cd;text-underline-offset:4px;display:inline-block;padding:9px 0}
+header a{font-size:15px;font-weight:600}
+header div,footer div{display:flex;flex-wrap:wrap;gap:6px 20px}
+a:focus-visible{outline:3px solid #ffda86;outline-offset:3px}
 </style>
 <main>
-<header><strong>Clarify by Example</strong><small>Interactive playground · Offline</small></header>
+<header>
+<strong>Clarify by Example</strong>
+<div>
+<a href="https://github.com/Afnan-0206/clarify-by-examples/blob/main/docs/install.md" target="_blank" rel="noopener noreferrer">Install the skill ↗</a>
+<a href="https://github.com/Afnan-0206/clarify-by-examples" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</div>
+</header>
+<p>Pick a ticket and decide what the code should do. Compare the results, then take the example to your coding assistant.</p>
 <nav aria-label="Choose a ticket"></nav>
 <noscript>Enable JavaScript to run these examples locally.</noscript>
 <div class="workspace">
@@ -141,7 +153,14 @@ input:focus-visible,summary:focus-visible{outline:3px solid #ffda86;outline-offs
 
 </details>
 </details>
-<footer>Everything runs locally. No AI or tracking. Only downloaded files and text you copy leave this page.</footer>
+<footer>
+The examples run in your browser. The playground uses no AI service and sends no form data. Links open GitHub in a new tab.
+<div>
+<a href="https://github.com/Afnan-0206/clarify-by-examples/blob/main/docs/connect.md" target="_blank" rel="noopener noreferrer">Connect a test ↗</a>
+<a href="https://github.com/Afnan-0206/clarify-by-examples/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22" target="_blank" rel="noopener noreferrer">Find a first issue ↗</a>
+<a href="https://github.com/Afnan-0206/clarify-by-examples/issues/new?template=first_try.md" target="_blank" rel="noopener noreferrer">Share feedback ↗</a>
+</div>
+</footer>
 </main>
 <script>
 const csvInput=page=>({ids:Array.from({length:33},(_,i)=>i+1),excluded:[33],page,size:10})
