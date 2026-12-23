@@ -74,4 +74,32 @@ Look for a question about the reversed order. Keeping B would mean first-in-file
 | Older behavior persists | Check for duplicate user and project copies. Back up edits before replacing a folder. |
 | PowerShell blocks npm scripts | Run `npm.cmd run regression` or `node tools/demo.mjs` from the cloned repository. |
 
+### Check the installed version on Windows
+
+Run this in PowerShell from your project root. It checks both Codex locations in the [manual setup table](#manual-setup), reading the installed `SKILL.md` rather than the copy in a clone. `Join-Path` and `-LiteralPath` handle spaces in your home or project path without renaming any folders.
+
+```powershell
+$skillPaths = @(
+    (Join-Path $HOME '.agents/skills/clarify-by-example/SKILL.md')
+    (Join-Path (Get-Location).Path '.agents/skills/clarify-by-example/SKILL.md')
+)
+foreach ($skillPath in $skillPaths) {
+    if (Test-Path -LiteralPath $skillPath -PathType Leaf) {
+        $content = Get-Content -LiteralPath $skillPath -Raw
+        $header = [regex]::Match($content, '(?s)\A---\r?\n(.*?)\r?\n---')
+        $version = [regex]::Match($header.Groups[1].Value, '(?m)^[ \t]+version:[ \t]*([^\r\n]*)')
+        $versionValue = $version.Groups[1].Value.Trim()
+        if ($version.Success -and $versionValue.Length -gt 0) {
+            "${skillPath}: version $versionValue"
+        } else {
+            "${skillPath}: no metadata version found. Inspect this file and compare it with the intended release."
+        }
+    } else {
+        "${skillPath}: missing. Check the project root and chosen scope; follow Manual setup if this is where you intended to install."
+    }
+}
+```
+
+A missing copy is normal if you installed only in the other scope. If both exist, compare their reported versions and contents; do not assume the newer copy is the one loaded. Check your editor's skill indicator or invocation history for the loaded path where available. Back up local edits before updating or removing an unintended duplicate, then start a fresh chat and repeat [the first-session check](#check-your-first-session). File presence and a version only confirm what is on disk, not editor activation.
+
 [See what was tested](adoption.md#what-we-tested) · [Report a setup problem](https://github.com/Afnan-0206/clarify-by-examples/issues/new?template=first_try.md)
