@@ -87,9 +87,10 @@ foreach ($skillPath in $skillPaths) {
     if (Test-Path -LiteralPath $skillPath -PathType Leaf) {
         $content = Get-Content -LiteralPath $skillPath -Raw
         $header = [regex]::Match($content, '(?s)\A---\r?\n(.*?)\r?\n---')
-        $version = [regex]::Match($header.Groups[1].Value, '(?m)^\s+version:\s*([^\r\n]+)')
-        if ($version.Success) {
-            "${skillPath}: version $($version.Groups[1].Value.Trim())"
+        $version = [regex]::Match($header.Groups[1].Value, '(?m)^[ \t]+version:[ \t]*([^\r\n]*)')
+        $versionValue = $version.Groups[1].Value.Trim()
+        if ($version.Success -and $versionValue.Length -gt 0) {
+            "${skillPath}: version $versionValue"
         } else {
             "${skillPath}: no metadata version found. Inspect this file and compare it with the intended release."
         }
