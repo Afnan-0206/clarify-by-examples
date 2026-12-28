@@ -81,6 +81,23 @@ To keep a rule across edits, ask the assistant to save the confirmed examples in
 
 Validate a folder of saved decision files with `npm run decisions -- docs/clarify` after creating it. This checks file structure and duplicate IDs. Connect your own test adapter to verify behavior.
 
+If the folder path contains spaces, quote it using your shell's syntax. All three examples validate the same folder and print the same summary with the same exit status; paths without spaces keep working unchanged:
+
+```powershell
+# PowerShell
+npm run decisions -- "C:\Projects\My Schedule\clarify"
+```
+
+```bat
+rem Command Prompt (cmd)
+npm run decisions -- "C:\Projects\My Schedule\clarify"
+```
+
+```sh
+# POSIX shell
+npm run decisions -- "/Users/me/My Projects/clarify"
+```
+
 ## Pick a mode
 
 The assistant can infer the mode, or you can name one in your request.

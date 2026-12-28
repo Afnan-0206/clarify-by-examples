@@ -67,3 +67,17 @@ test('skip symlinks even when their names end in .json', t => {
   }
   assert.equal(run(dir).status,0)
 })
+
+test('npm run decisions handles a directory path containing spaces', t => {
+  const {dir,run} = fixture(t)
+  writeFileSync(join(dir,'a.json'),example)
+  const direct = run('saved decisions')
+  const viaNpm = spawnSync('npm',['run','decisions','--',dir],{
+    cwd:fileURLToPath(new URL('../',import.meta.url)),encoding:'utf8',timeout:30000
+  })
+  assert.ifError(viaNpm.error)
+  assert.equal(direct.status,0,direct.stderr)
+  assert.equal(viaNpm.status,0,viaNpm.stderr)
+  assert.match(direct.stdout,/Validated 1/)
+  assert.match(viaNpm.stdout,/Validated 1/)
+})
