@@ -24,6 +24,47 @@ test('skill identity and release version agree with discovery metadata', () => {
   assert(read(join(skill,'agents','openai.yaml')).includes('$'+manifest.name))
 })
 
+const normalizeUrl = value => value.replace(/\/+$/, '')
+
+function metadataLinkErrors(readme, metadata) {
+  const errors = []
+  const repo = metadata.repository
+  const repoUrl = typeof repo === 'string' && repo.startsWith('github:')
+    ? 'https://github.com/' + repo.slice('github:'.length)
+    : null
+  const canonicalRepo = [...readme.matchAll(/https:\/\/github\.com\/Afnan-0206\/clarify-by-examples(?![\w-])/g)]
+    .map(([url]) => normalizeUrl(url))
+  if (!canonicalRepo.length) errors.push('README has no canonical repository URL')
+  else if (!repoUrl || !canonicalRepo.includes(normalizeUrl(repoUrl))) {
+    errors.push('package repository does not match the README repository URL')
+  }
+  const canonicalDocs = [...readme.matchAll(/https:\/\/afnan-0206\.github\.io\/clarify-by-examples(?![\w-])/g)]
+    .map(([url]) => normalizeUrl(url))
+  if (!canonicalDocs.length) errors.push('README has no canonical documentation URL')
+  else if (!metadata.homepage || !canonicalDocs.includes(normalizeUrl(metadata.homepage))) {
+    errors.push('package homepage does not match the README documentation URL')
+  }
+  return errors
+}
+
+test('package metadata links match the canonical README links', () => {
+  const readme = read(join(root,'README.md'))
+  assert.deepEqual(metadataLinkErrors(readme, manifest), [])
+})
+
+test('metadata link check catches changed or misspelled package URLs', () => {
+  const readme = read(join(root,'README.md'))
+  const wrongRepo = {...manifest, repository: 'github:Afnan-0206/clarify-by-example'}
+  assert.ok(metadataLinkErrors(readme, wrongRepo).some(error => error.includes('repository')))
+  const wrongHomepage = {...manifest, homepage: manifest.homepage.replace('clarify-by-examples', 'clarify-by-example')}
+  assert.ok(metadataLinkErrors(readme, wrongHomepage).some(error => error.includes('homepage')))
+})
+
+test('unrelated README URLs are not rejected by the metadata check', () => {
+  const readme = read(join(root,'README.md')) + '\n[unrelated](https://example.com/guide)\n'
+  assert.deepEqual(metadataLinkErrors(readme, manifest), [])
+})
+
 test('browser and Node agree on saved decisions', t => {
   const dir = mkdtempSync(join(tmpdir(),'parity-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
