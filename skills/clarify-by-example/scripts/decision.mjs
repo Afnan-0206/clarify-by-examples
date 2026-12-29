@@ -8,8 +8,8 @@ function fields(value, keys, location) {
   }
 }
 
-export function readDecision(path) {
-  const decision = JSON.parse(readFileSync(path, 'utf8'), (_, value) => {
+export function parseDecisionJson(text) {
+  return JSON.parse(text, (_, value) => {
     if (typeof value === 'number' && (!Number.isFinite(value) ||
         (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
       throw new Error('Use strings for large identifiers and exact decimals')
@@ -17,6 +17,9 @@ export function readDecision(path) {
     // Match JSON serialization in the offline playground.
     return value === 0 ? 0 : value
   })
+}
+
+export function validateDecision(decision) {
   fields(decision, 'id rule cases', 'Decision')
   if (typeof decision.id !== 'string' || !/^[a-z][a-z0-9._-]{0,95}$/.test(decision.id) ||
       typeof decision.rule !== 'string' ||
@@ -37,4 +40,8 @@ export function readDecision(path) {
     seen.push(item)
   }
   return decision
+}
+
+export function readDecision(path) {
+  return validateDecision(parseDecisionJson(readFileSync(path, 'utf8')))
 }

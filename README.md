@@ -98,6 +98,17 @@ npm run decisions -- "docs/saved decisions"
 npm run decisions -- "docs/saved decisions"
 ```
 
+## Experimental: intent contracts and PR review
+
+Preserve confirmed requirements as versioned, searchable history and compare proposed behavior with the original examples. The optional core validates contracts offline, replays registered adapters and reports missing evidence or rewritten history.
+
+```sh
+npm run intent:test
+npm run intent:review -- --directories examples/contracts examples/contracts
+```
+
+See the [intent contract guide](docs/intent-contracts.md) for the Git base replay command, scope lookup, exit codes and limits. Existing skill and decision files keep working unchanged. The general CLI, reusable GitHub Action, MCP server, dashboard and independent evaluation are roadmap items, not released features.
+
 ## Pick a mode
 
 The assistant can infer the mode, or you can name one in your request.
