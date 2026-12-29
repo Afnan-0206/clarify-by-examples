@@ -10,7 +10,7 @@ export function loadGitCatalog(cwd, sha, directory) {
   if (!shaPattern.test(sha) || !isScopePath(directory)) throw new Error('Invalid base SHA or contract directory')
   try {
     if (git(cwd,['cat-file','-t',sha]).trim()!=='commit') throw new Error('Not a commit')
-    const entry=git(cwd,['ls-tree','-z',sha,'--',directory])
+    const entry=git(cwd,['--literal-pathspecs','ls-tree','-z',sha,'--',directory])
     if (!entry) return buildCatalog([])
     if (!entry.startsWith('040000 tree ')) throw new Error('Not a directory')
     const files=git(cwd,['ls-tree','-z',sha+':'+directory]).split('\0').filter(Boolean)

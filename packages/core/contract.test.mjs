@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parseContract, isScopePath } from './contract.mjs'
+import { parseContract, isScopePath, validateContract } from './contract.mjs'
 
 export const sample = {
   schemaVersion:1,id:'example.rule',revision:1,supersedes:null,
@@ -22,4 +22,10 @@ test('contract rejects invalid revisions, unsafe paths, invalid evidence and con
   assert.throws(()=>parseContract(JSON.stringify(sample).replace('"expected":1','"expected":9007199254740992')))
   for(const path of ['/src','src//file','src/./file','src/../file','src\\file']) assert.equal(isScopePath(path),false)
   assert.equal(isScopePath('src/my files/a.js'),true)
+})
+
+test('in-memory validation rejects values that cannot round-trip as safe JSON',()=>{
+  for (const expected of [undefined,NaN,Infinity,2**53,new Date(0)]) {
+    assert.throws(()=>validateContract({...sample,cases:[{...sample.cases[0],expected},sample.cases[1]]}))
+  }
 })

@@ -8,6 +8,7 @@ export async function reviewContracts({base, proposed, changedPaths=[], adapters
   const baseByKey=new Map(allContracts(base).map(contract=>[contractKey(contract),contract]))
   const proposedByKey=new Map(allContracts(proposed).map(contract=>[contractKey(contract),contract]))
   const findings=[]
+  if (!baseByKey.size && !proposedByKey.size) findings.push({kind:'no-contracts',severity:'review'})
   for (const [key,record] of baseByKey) {
     if (!proposedByKey.has(key)) findings.push({key,kind:'history-removed',severity:'blocking'})
     else if (!isDeepStrictEqual(record,proposedByKey.get(key))) findings.push({key,kind:'history-rewritten',severity:'blocking'})

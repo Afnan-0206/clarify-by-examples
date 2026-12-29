@@ -33,4 +33,5 @@ test('a new contract or revision requires review even with green adapter results
   const fresh=await reviewContracts({base:buildCatalog([]),proposed:base,adapters})
   assert.equal(fresh.status,'review-required')
   assert.equal((await reviewContracts({base,proposed:base})).status,'review-required')
+  assert.equal((await reviewContracts({base:buildCatalog([]),proposed:buildCatalog([])})).status,'review-required')
 })

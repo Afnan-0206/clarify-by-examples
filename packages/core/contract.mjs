@@ -14,6 +14,10 @@ export function isScopePath(path) {
 export function validateContract(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
       !isDeepStrictEqual(Object.keys(value).sort(), keys)) throw new Error('Invalid contract fields')
+  // The in-memory API must obey the same JSON constraints as file loading.
+  try {
+    if (!isDeepStrictEqual(value,parseDecisionJson(JSON.stringify(value)))) throw new Error()
+  } catch { throw new Error('Contract must contain safe JSON values') }
   const {schemaVersion, id, revision, supersedes, rule, basis, scope, cases} = value
   if (schemaVersion !== 1) throw new Error('Unsupported contract schema version')
   if (!Number.isSafeInteger(revision) || revision < 1 ||
