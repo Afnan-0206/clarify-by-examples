@@ -67,3 +67,38 @@ test('skip symlinks even when their names end in .json', t => {
   }
   assert.equal(run(dir).status,0)
 })
+
+test('reject duplicate IDs despite different JSON filenames', t => {
+  const {dir,run} = fixture(t)
+  writeFileSync(join(dir,'first.json'),example)
+  writeFileSync(join(dir,'second.json'),example)
+  const result = run(dir)
+  assert.equal(result.status,1)
+  assert.match(result.stderr,/duplicate decision ID/)
+  assert.doesNotMatch(result.stderr,/orders\.export\.v1/)
+})
+
+test('reject invalid numeric identifiers and inconsistent expectations', t => {
+  const {dir,run} = fixture(t)
+  const original = JSON.parse(example)
+  const invalidCases = [
+    {...original,id:123},
+    {...original,cases:[original.cases[0],original.cases[0]]},
+    {...original,cases:[original.cases[0], {...original.cases[0],name:'different',expected:'different'}]}
+  ]
+  for (const [index,record] of invalidCases.entries()) {
+    writeFileSync(join(dir,index+'.json'),JSON.stringify(record))
+  }
+  const result = run(dir)
+  assert.equal(result.status,1)
+  assert.match(result.stderr,/invalid decision/)
+  assert.doesNotMatch(result.stderr,/different/)
+})
+
+test('validate filenames containing spaces without losing error context', t => {
+  const {dir,run} = fixture(t)
+  writeFileSync(join(dir,'my decision.json'),example)
+  const result = run(dir)
+  assert.equal(result.status,0,result.stderr)
+  assert.match(result.stdout,/Validated 1 decision files/)
+})
