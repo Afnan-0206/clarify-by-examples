@@ -16,6 +16,15 @@
       "name": "Unique contact survives",
       "input": [{"id":"C","email":"other@example.org"}],
       "expected": ["C"]
+    },
+    {
+      "name": "Keep the first contact from each interleaved email group",
+      "input": [
+        {"id":"B","email":"team@example.org"},
+        {"id":"C","email":"other@example.org"},
+        {"id":"A","email":"team@example.org"}
+      ],
+      "expected": ["B","C"]
     }
   ]
 }
