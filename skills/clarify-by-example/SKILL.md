@@ -43,6 +43,8 @@ If a product choice remains, ask **one short question** about the highest-impact
 
 While awaiting the first decision, keep that change read-only, including its test files. Continue independent investigation. Silence leaves the choice open. If questions are disallowed, give conditional checks for consequential unknowns. If judgment was delegated, use the safest supported choice within scope. Avoid irreversible action on a guess.
 
+If the project already uses versioned intent contracts, preserve prior confirmed revisions and use its reviewed verification adapters. Do not create a contract or claim confirmation without permission and evidence. Missing adapter evidence is unverified, not a pass.
+
 Carry confirmed rules forward. An answer for one input may fit multiple rules. Try reversing the input before inferring that “last” means “newest.” Follow up only if the difference still matters.
 
 ### Handle imperfect replies
