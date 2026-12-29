@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
@@ -101,4 +101,47 @@ test('validate filenames containing spaces without losing error context', t => {
   const result = run(dir)
   assert.equal(result.status,0,result.stderr)
   assert.match(result.stdout,/Validated 1 decision files/)
+})
+
+function runNpm(...args) {
+  // npm supplies its JS entry point when running npm test. Invoking it with
+  // Node avoids trying to spawn the Windows npm.cmd shim without a shell.
+  const npmCli = process.env.npm_execpath ||
+    (process.platform === 'win32' ? join(dirname(process.execPath),'node_modules','npm','bin','npm-cli.js') : null)
+  const result = spawnSync(npmCli ? process.execPath : 'npm',
+    [...(npmCli ? [npmCli] : []),'run','--silent','decisions','--',...args],{
+      cwd:fileURLToPath(new URL('../',import.meta.url)),encoding:'utf8',timeout:30000
+    })
+  assert.ifError(result.error)
+  return result
+}
+
+test('npm run decisions handles a directory path containing spaces', t => {
+  const {dir,run} = fixture(t)
+  writeFileSync(join(dir,'a.json'),example)
+  const direct = run(dir)
+  const viaNpm = runNpm(dir)
+  assert.equal(direct.status,0,direct.stderr)
+  assert.equal(viaNpm.status,direct.status,viaNpm.stderr)
+  assert.equal(viaNpm.stdout,direct.stdout)
+  assert.match(viaNpm.stdout,/Validated 1 decision files/)
+
+  const plainDir = join(dirname(dir),'decisions')
+  mkdirSync(plainDir)
+  writeFileSync(join(plainDir,'a.json'),example)
+  const plain = runNpm(plainDir)
+  assert.equal(plain.status,0,plain.stderr)
+  assert.equal(plain.stdout,direct.stdout)
+
+  writeFileSync(join(dir,'bad.json'),'{')
+  const invalid = run(dir)
+  const invalidNpm = runNpm(dir)
+  assert.equal(invalid.status,1)
+  assert.equal(invalidNpm.status,invalid.status)
+  assert.equal(invalidNpm.stdout,invalid.stdout)
+  assert.equal(invalidNpm.stderr,invalid.stderr)
+  const missing = run(join(dir,'missing'))
+  const missingNpm = runNpm(join(dir,'missing'))
+  assert.equal(missing.status,2)
+  assert.equal(missingNpm.status,missing.status)
 })

@@ -42,6 +42,23 @@ From the repository root, run the following command with Node.js 22 or newer.
 node skills/clarify-by-example/scripts/validate-decisions.mjs "docs/clarify"
 ```
 
+If the folder path contains spaces, quote the entire argument. These examples use the same relative folder (`docs/saved decisions`) from the repository root in each shell:
+
+```powershell
+# PowerShell
+node skills/clarify-by-example/scripts/validate-decisions.mjs "docs/saved decisions"
+```
+
+```bat
+rem Command Prompt (cmd)
+node skills/clarify-by-example/scripts/validate-decisions.mjs "docs/saved decisions"
+```
+
+```sh
+# POSIX shell
+node skills/clarify-by-example/scripts/validate-decisions.mjs "docs/saved decisions"
+```
+
 You can also use the absolute path to [the validator](../scripts/validate-decisions.mjs)
 from another working directory. It checks regular `.json` files directly inside
 the folder in filename order, skipping subdirectories and symlinks. Files keep
