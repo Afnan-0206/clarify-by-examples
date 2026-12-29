@@ -7,7 +7,7 @@
 
 **Turn an unclear ticket into a regression test.** This skill guides your coding assistant to check the project for an answer, ask a focused question when a decision is missing, and test the agreed behavior when you request implementation.
 
-[Try the live playground](https://afnan-0206.github.io/clarify-by-examples/) · [Install](#install) · [Run a test](#run-a-test) · [Find an unassigned first issue](https://github.com/Afnan-0206/clarify-by-examples/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) · [Report a problem](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose)
+[Try the live playground](https://afnan-0206.github.io/clarify-by-examples/) · [5-minute walkthrough](docs/quickstart.md) · [Install](#install) · [Run a test](#run-a-test) · [Find an unassigned first issue](https://github.com/Afnan-0206/clarify-by-examples/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) · [Report a problem](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose)
 
 ## Try it
 
