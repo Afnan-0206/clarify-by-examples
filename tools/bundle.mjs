@@ -10,3 +10,9 @@ execFileSync('git', ['-c','core.autocrlf=false','archive','--format=zip','--pref
 console.log('Created dist/clarify-by-example.zip from the committed skill at HEAD.')
 execFileSync('git', ['archive','--format=zip','--output=dist/clarify-demo.zip','HEAD:docs','index.html'], {cwd})
 console.log('Created dist/clarify-demo.zip from the committed playground at HEAD.')
+
+// The toolkit is a separate, explicitly full source snapshot; the skill bundle
+// stays lightweight and the browser bundle stays standalone.
+execFileSync('git', ['archive','--format=zip','--prefix=clarify-toolkit/',
+  '--output=dist/clarify-toolkit.zip','HEAD'], {cwd})
+console.log('Created dist/clarify-toolkit.zip from the committed toolkit at HEAD.')
