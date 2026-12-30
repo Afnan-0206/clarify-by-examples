@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "resources.download",
+  "revision": 1,
+  "supersedes": null,
+  "rule": "Download published public resources and published resources in the student’s workspaces exactly once in source order. Never download drafts or another workspace’s resources.",
+  "basis": "Synthetic application policy documented in examples/resource-access/README.md; illustrative decision, not a production authorization assessment.",
+  "scope": [
+    "examples/resource-access/download.mjs",
+    "examples/resource-access/policy.mjs"
+  ],
+  "cases": [
+    {
+      "name": "Member can download public and own workspace resources only",
+      "input": {
+        "resources": [
+          {
+            "id": "public-guide",
+            "workspace": "community",
+            "visibility": "public",
+            "published": true
+          },
+          {
+            "id": "a-notes",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "b-notes",
+            "workspace": "beta",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "a-draft",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": false
+          },
+          {
+            "id": "private-draft",
+            "workspace": "beta",
+            "visibility": "public",
+            "published": false
+          }
+        ],
+        "user": {
+          "id": "student-a",
+          "workspaces": [
+            "alpha"
+          ]
+        }
+      },
+      "expected": [
+        "public-guide",
+        "a-notes"
+      ]
+    },
+    {
+      "name": "Other workspace membership changes the allowed list",
+      "input": {
+        "resources": [
+          {
+            "id": "public-guide",
+            "workspace": "community",
+            "visibility": "public",
+            "published": true
+          },
+          {
+            "id": "a-notes",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "b-notes",
+            "workspace": "beta",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "a-draft",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": false
+          },
+          {
+            "id": "private-draft",
+            "workspace": "beta",
+            "visibility": "public",
+            "published": false
+          }
+        ],
+        "user": {
+          "id": "student-b",
+          "workspaces": [
+            "beta"
+          ]
+        }
+      },
+      "expected": [
+        "public-guide",
+        "b-notes"
+      ]
+    },
+    {
+      "name": "Anonymous user sees only published public resources",
+      "input": {
+        "resources": [
+          {
+            "id": "public-guide",
+            "workspace": "community",
+            "visibility": "public",
+            "published": true
+          },
+          {
+            "id": "a-notes",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "b-notes",
+            "workspace": "beta",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "a-draft",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": false
+          },
+          {
+            "id": "private-draft",
+            "workspace": "beta",
+            "visibility": "public",
+            "published": false
+          }
+        ],
+        "user": null
+      },
+      "expected": [
+        "public-guide"
+      ]
+    },
+    {
+      "name": "Public only control remains unchanged",
+      "input": {
+        "resources": [
+          {
+            "id": "public-guide",
+            "workspace": "community",
+            "visibility": "public",
+            "published": true
+          },
+          {
+            "id": "private-draft",
+            "workspace": "beta",
+            "visibility": "public",
+            "published": false
+          }
+        ],
+        "user": {
+          "id": "student-a",
+          "workspaces": [
+            "alpha"
+          ]
+        }
+      },
+      "expected": [
+        "public-guide"
+      ]
+    },
+    {
+      "name": "Duplicate allowed resource IDs retain source order",
+      "input": {
+        "resources": [
+          {
+            "id": "public-guide",
+            "workspace": "community",
+            "visibility": "public",
+            "published": true
+          },
+          {
+            "id": "public-guide",
+            "workspace": "community",
+            "visibility": "public",
+            "published": true
+          },
+          {
+            "id": "a-notes",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "b-notes",
+            "workspace": "beta",
+            "visibility": "workspace",
+            "published": true
+          },
+          {
+            "id": "a-draft",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": false
+          },
+          {
+            "id": "private-draft",
+            "workspace": "beta",
+            "visibility": "public",
+            "published": false
+          },
+          {
+            "id": "a-notes",
+            "workspace": "alpha",
+            "visibility": "workspace",
+            "published": true
+          }
+        ],
+        "user": {
+          "id": "student-a",
+          "workspaces": [
+            "alpha"
+          ]
+        }
+      },
+      "expected": [
+        "public-guide",
+        "a-notes"
+      ]
+    }
+  ]
+}

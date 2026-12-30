@@ -6,6 +6,24 @@ Use a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_install) signed
 
 These commands pin the [v3.1 source snapshot](https://github.com/Afnan-0206/clarify-by-examples/tree/bf4e9d58fe0868385594018ce4f5b54b361c4e6b/skills/clarify-by-example) because an unversioned install can select an older tagged release. The pin stays on this revision until you choose another. Check for local changes before replacing an installation.
 
+## Local, offline installation from a reviewed checkout
+
+The optional Node 22+ installer copies the skill from your current checkout; it does not fetch packages or execute the coding assistant. Choose a project or user scope explicitly. The core skill still does not require Node to run.
+
+From the Clarify checkout, replace `/path/to/project` with your own project directory (quote Windows paths too):
+
+```sh
+node tools/install-skill.mjs status --agent codex --scope project --project-root "/path/to/project"
+node tools/install-skill.mjs install --agent codex --scope project --project-root "/path/to/project" --dry-run
+node tools/install-skill.mjs install --agent codex --scope project --project-root "/path/to/project"
+```
+
+Use `claude-code`, `cursor` or `github-copilot` instead of `codex` where applicable. For a personal Codex or Claude Code installation choose `--scope user` and omit `--project-root`.
+
+To update, first obtain a reviewed, newer version of the checkout. Run the same command with `update` instead of `install`, preferably with `--dry-run` first. The installer checks its own receipt against the installed files. It refuses manually managed, locally edited, older, and same-version-but-different copies rather than guessing which files to replace. A successful update retains the old version outside the assistant's discovery folders under `.clarify-backups` at the installation root. Review backups manually before deleting or restoring them; never keep two active copies.
+
+A `current` status confirms that the installed files match the source; it cannot confirm that an editor has loaded or followed the skill. The pinned GitHub CLI commands below remain available for the previous reviewed snapshot.
+
 ## Codex
 
 Install for your user account. To limit it to one project, run from the project root and replace `--scope user` with `--scope project`.
