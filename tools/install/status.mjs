@@ -21,7 +21,7 @@ export function installationStatus(plan,source) {
   } catch(error) {
     return {state:error.code==='ENOENT'?'unmanaged':'modified',version:installed.version}
   }
-  if(receipt.format!==1 || receipt.version!==installed.version || receipt.digest!==installed.digest) {
+  if(!receipt || typeof receipt!=='object' || receipt.format!==1 || receipt.version!==installed.version || receipt.digest!==installed.digest) {
     return {state:'modified',version:installed.version}
   }
   return {state:installed.digest===source.digest?'current':'different',version:installed.version}
