@@ -5,9 +5,19 @@
 
 # Clarify by Example
 
-**Turn an unclear ticket into a regression test.** This skill guides your coding assistant to check the project for an answer, ask a focused question when a decision is missing, and test the agreed behavior when you request implementation.
+**Your AI wrote working code. Did it write the right code?** Clarify helps your coding assistant find existing requirements, ask a focused question only when needed, and turn the confirmed intent into a regression test. Optional local verification tools help preserve those decisions across future changes.
 
 [GitHub repository](https://github.com/Afnan-0206/clarify-by-examples) · [Try the live playground](https://afnan-0206.github.io/clarify-by-examples/) · [5-minute walkthrough](docs/quickstart.md) · [Install](#install) · [Run a test](#run-a-test) · [Find an unassigned first issue](https://github.com/Afnan-0206/clarify-by-examples/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3A%22good%20first%20issue%22) · [Report a problem](https://github.com/Afnan-0206/clarify-by-examples/issues/new/choose)
+
+## See a green test miss a real class of bug
+
+In a fictional student resource library, a published-only download function passes a basic public-resource test, but exposes another workspace's resources. A saved intent contract distinguishes that behavior from the policy-aware implementation.
+
+```sh
+npm run demo:resources
+```
+
+The [runnable resource-access example](examples/resource-access/README.md) compares both implementations with the same five expectations using the Guardian. It is synthetic and does not certify a real application's security.
 
 ## Try it
 
@@ -40,7 +50,7 @@ If the newest contact wins, both orders keep A. If the first row wins, reversing
 
 ## Install
 
-Pick your assistant in the **[installation guide](docs/install.md)**. It includes copyable commands for the v3.1 snapshot and a manual option. The skill itself needs no Node.js installation.
+Pick your assistant in the **[installation guide](docs/install.md)**. It includes an offline installer with dry runs and safe updates for the current reviewed checkout, pinned commands for the previous v3.1 snapshot and a manual option. The skill itself needs no Node.js installation.
 
 | Assistant | Suggested scope | Setup |
 | --- | --- | --- |
@@ -128,6 +138,10 @@ The assistant can infer the mode, or you can name one in your request.
 - **Evidence** · [Human behavior and edge cases](docs/behavior.md) · [Pilot results](evaluations/RESULTS.md) · [Evaluation protocol](evaluations/protocol.md) · [Compatibility checks](docs/adoption.md#what-we-tested)
 
 The v2 pilot passed 100 of 100 synthetic tickets, compared with 99 for a short prompt and 98 for the baseline. Those tickets helped tune v2. The results do not establish v3 performance on new projects.
+
+## Releases and feedback
+
+Current source: 3.2.0 (proposed, not published). See the [changelog](CHANGELOG.md), [release checklist](docs/release-process.md) and [external tester kit](docs/tester-kit.md). Installation checks do not prove assistant activation; use the [activation protocol](docs/activation-check.md) to record actual evidence.
 
 ## Contribute
 
