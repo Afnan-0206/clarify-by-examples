@@ -44,6 +44,14 @@ Use Git and Node.js 22 or newer. There are no dependencies to install.
 | `npm run check` | Run the full test, validation and scoring sequence |
 | `npm run bundle` | Create skill and playground ZIPs in `dist/` from the committed contents of HEAD |
 
+The playground keyboard checks are opt-in. By default, `npm test` skips them
+and needs no dependencies, even on CI runners that already set `CHROME_BIN`.
+To run them, install the driver with `npm install --no-save --package-lock=false playwright-core`,
+set `CLARIFY_PLAYGROUND_CHROME_BIN` to your Chrome or Chromium executable, and
+run `npm test`. For example, on a Linux runner that supplies `CHROME_BIN`,
+use `CLARIFY_PLAYGROUND_CHROME_BIN="$CHROME_BIN" npm test` after installing
+the driver. The checks open the local HTML file offline at 360 px and 1280 px.
+
 ## Where to make changes
 
 - Keep the main workflow in [SKILL.md](skills/clarify-by-example/SKILL.md) concise. Put optional depth in the relevant reference or example.
