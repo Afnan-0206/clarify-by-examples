@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseDecisionJson, validateDecision } from './decision.mjs'
+import { DuplicateJsonKeyError, parseDecisionJson, validateDecision } from './decision.mjs'
 
 function malformedJsonReason(text, error) {
   // Never echo the parser message: it may quote part of the submitted JSON.
@@ -49,6 +49,7 @@ function validate(args) {
       }
     } catch (error) {
       const reason = error instanceof SyntaxError ? malformedJsonReason(text,error)
+        : error instanceof DuplicateJsonKeyError ? error.message
         : error.code ? 'unreadable file' : 'invalid decision'
       console.error(file + ': ' + reason)
       failures++

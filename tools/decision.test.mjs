@@ -103,3 +103,25 @@ test('reject missing expected field', t => {
 
   assert.throws(() => readDecision(path), /requires exactly/)
 })
+
+test('reject duplicate JSON keys before loading a decision at any object depth', t => {
+  const dir = mkdtempSync(join(tmpdir(),'decision-duplicates-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const file = join(dir,'decision.json')
+  const sample = '{"id":"demo","rule":"one","cases":[{"name":"first","input":1,"expected":true},{"name":"second","input":2,"expected":false}]}'
+  const variants = [
+    sample.replace('"rule":"one"','"rule":"PRIVATE_RULE","rule":"one"'),
+    sample.replace('"expected":true','"expected":"PRIVATE_EXPECTED","expected":true'),
+    sample.replace('"input":1','"input":{"x":0,"x":1}'),
+    sample.replace('"input":1','"input":[{"x":0,"x":1}]'),
+    sample.replace('"input":1',String.raw`"input":{"x":0,"\u0078":1}`),
+    sample.replace('"input":1','"input":{"PRIVATE_KEY":0,"PRIVATE_KEY":1}')
+  ]
+  for (const text of variants) {
+    writeFileSync(file,text)
+    assert.throws(()=>readDecision(file), error => /duplicate JSON key at line \d+, column \d+/.test(error.message) && !error.message.includes('PRIVATE'))
+  }
+  const valid = sample.replace('"input":1',String.raw`"input":[{"\u0078":0},{"x":{"x":1}},"a\"b:{}",{"__proto__":false,"constructor":true}]`)
+  writeFileSync(file,valid)
+  assert.deepEqual(readDecision(file),JSON.parse(valid))
+})
