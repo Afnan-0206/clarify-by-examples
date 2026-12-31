@@ -5,7 +5,8 @@ import test from 'node:test'
 
 const require = createRequire(import.meta.url)
 const playground = new URL('../docs/index.html', import.meta.url).href
-const skip = !process.env.CHROME_BIN && 'Set CHROME_BIN to run the optional offline Chromium checks.'
+const chromeBin = process.env.CLARIFY_PLAYGROUND_CHROME_BIN
+const skip = !chromeBin && 'Set CLARIFY_PLAYGROUND_CHROME_BIN to run the optional offline Chromium checks.'
 const allOrders = Array.from({length: 32}, (_, i) => i + 1)
 const tickets = [
   ['orders.export', [allOrders, allOrders.slice(10, 20)]],
@@ -17,7 +18,7 @@ const tickets = [
 for (const width of [360, 1280]) {
   test(`offline playground: keyboard choices and downloads at ${width}px`, {skip, timeout: 120_000}, async t => {
     const {chromium} = require('playwright-core')
-    const browser = await chromium.launch({executablePath: process.env.CHROME_BIN})
+    const browser = await chromium.launch({executablePath: chromeBin})
     t.after(() => browser.close())
     const context = await browser.newContext({viewport: {width, height: 800}, offline: true})
     const page = await context.newPage()
