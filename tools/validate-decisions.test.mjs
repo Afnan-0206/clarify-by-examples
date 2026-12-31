@@ -48,6 +48,24 @@ test('report every error in filename order without disclosing values', t => {
   assert.match(result.stderr,/"a.json": malformed JSON\s+"b.json": invalid decision\s+"z.json": duplicate decision ID .*"c.json"/)
 })
 
+test('locate malformed JSON without echoing its contents', t => {
+  const {dir,run} = fixture(t)
+  for (const [name,newline] of [['lf','\n'],['crlf','\r\n'],['cr','\r']]) {
+    writeFileSync(join(dir,name+'.json'),['{','  "note": "PRIVATE_POSITION_MARKER",','  }'].join(newline))
+  }
+  writeFileSync(join(dir,'empty.json'),'')
+  const result = run(dir)
+  assert.equal(result.status,1)
+  assert.equal(result.stdout,'')
+  assert.doesNotMatch(result.stderr,/PRIVATE_POSITION_MARKER/)
+  assert.deepEqual(result.stderr.trimEnd().split('\n'),[
+    '"cr.json": malformed JSON at line 3, column 3',
+    '"crlf.json": malformed JSON at line 3, column 3',
+    '"empty.json": malformed JSON',
+    '"lf.json": malformed JSON at line 3, column 3'
+  ])
+})
+
 test('distinguish empty folders from invalid invocations and missing paths', t => {
   const {dir,run} = fixture(t)
   assert.equal(run(dir).status,1)
