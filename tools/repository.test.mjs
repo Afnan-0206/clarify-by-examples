@@ -167,6 +167,22 @@ test('each browser demo choice selects exactly one implementation', () => {
   }
 })
 
+test('CSV legend identifies the exact active IDs without relying on the grid', () => {
+  const html=read(join(root,'docs','index.html'))
+  const source=html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const {tickets,csvLegend,describeOrderIds}=runInNewContext(source+'\n;({tickets,csvLegend,describeOrderIds})')
+  const ticket=tickets[0]
+  const outputs=ticket.run.map(run=>run(ticket.data))
+  assert.equal(csvLegend(ticket.data,undefined,outputs[1]),
+    'Visible page 2: IDs 11–20. No export rule selected. Excluded by filter: ID 33.')
+  assert.equal(csvLegend(ticket.data,0,outputs[0]),
+    'Chosen export (all matches): IDs 1–32. Excluded by filter: ID 33.')
+  assert.equal(csvLegend(ticket.data,1,outputs[1]),
+    'Chosen export (visible page 2 only): IDs 11–20. Excluded by filter: ID 33.')
+  assert.equal(describeOrderIds([1,2,4,7,8,9]),'1–2, 4, 7–9')
+  assert.equal(describeOrderIds([]),'none')
+})
+
 test('every downloaded sample loads in Node and rejects the competing rule', t => {
   const dir=mkdtempSync(join(tmpdir(),'sample-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))

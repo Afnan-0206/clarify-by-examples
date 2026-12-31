@@ -166,6 +166,28 @@ The examples run in your browser. The playground uses no AI service and sends no
 <script>
 const csvInput=page=>({ids:Array.from({length:33},(_,i)=>i+1),excluded:[33],page,size:10})
 const matches=({ids,excluded})=>ids.filter(id=>!excluded.includes(id))
+// This compact description uses the same ordered IDs as the highlighted grid.
+function describeOrderIds(ids){
+  if(!ids.length) return 'none'
+  const ranges=[]
+  let first=ids[0],last=first
+  const range=()=>first===last?String(first):first+'–'+last
+  for(const id of ids.slice(1)){
+    if(id===last+1){last=id;continue}
+    ranges.push(range())
+    first=last=id
+  }
+  ranges.push(range())
+  return ranges.join(', ')
+}
+function csvLegend(data,choice,activeIds){
+  const ids='IDs '+describeOrderIds(activeIds)
+  const page='page '+data.page
+  const scope=choice===0?'Chosen export (all matches): '+ids
+    :choice===1?'Chosen export (visible '+page+' only): '+ids
+    :'Visible '+page+': '+ids+'. No export rule selected'
+  return scope+'. Excluded by filter: ID'+(data.excluded.length===1?' ':'s ')+describeOrderIds(data.excluded)+'.'
+}
 const tickets = [
   {
     id:'orders.export', label:'CSV export', title:'“Fix missing rows in exports.”',
@@ -293,10 +315,11 @@ function preview(t,choice){
   const selected=choice!==undefined
   const outputs=t.run.map(run=>run(t.data))
   get('#summary').textContent=selected?t.show(outputs[choice]):csv?'10 visible · 32 matching':'Two possible outcomes'
+  const activeIds=csv?outputs[choice??1]:[]
   const nodes=csv?t.data.ids.slice(0,32).map(id=>{
     const cell=document.createElement('span')
     cell.textContent=id
-    cell.classList.toggle('on',outputs[choice??1].includes(id))
+    cell.classList.toggle('on',activeIds.includes(id))
     return cell
   }):outputs.map((result,i)=>{
     const row=document.createElement('b')
@@ -304,7 +327,7 @@ function preview(t,choice){
     return row
   })
   get('#visual').replaceChildren(...nodes)
-  get('#legend').textContent=csv?(selected?'Underlined numbers show the IDs your CSV should contain. Order 33 stays out.':'Underlined numbers show the 10 orders on page two. Which IDs should make it into the file?'):t.guard
+  get('#legend').textContent=csv?csvLegend(t.data,choice,activeIds):t.guard
 }
 let copyVersion=0, draftVersion=0
 function selectTicket(index){
