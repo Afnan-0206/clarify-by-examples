@@ -66,6 +66,26 @@ test('locate malformed JSON without echoing its contents', t => {
   ])
 })
 
+test('locate duplicate keys without echoing their names or values', t => {
+  const {dir,run} = fixture(t)
+  for (const [name,newline] of [['lf','\n'],['crlf','\r\n'],['cr','\r']]) {
+    writeFileSync(join(dir,name+'.json'),[
+      '{"id":"demo-'+name+'","rule":"one","cases":[{"name":"first","input":{',
+      '  "PRIVATE_KEY": "PRIVATE_VALUE",',
+      '  "PRIVATE_KEY": 2',
+      '},"expected":true},{"name":"second","input":2,"expected":false}]}'
+    ].join(newline))
+  }
+  const result = run(dir)
+  assert.equal(result.status,1)
+  assert.equal(result.stdout,'')
+  assert.deepEqual(result.stderr.trimEnd().split('\n'),[
+    '"cr.json": duplicate JSON key at line 3, column 3',
+    '"crlf.json": duplicate JSON key at line 3, column 3',
+    '"lf.json": duplicate JSON key at line 3, column 3'
+  ])
+})
+
 test('distinguish empty folders from invalid invocations and missing paths', t => {
   const {dir,run} = fixture(t)
   assert.equal(run(dir).status,1)

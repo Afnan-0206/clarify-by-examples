@@ -68,3 +68,7 @@ Exit code 0 means at least one file passed and none failed. Code 1 means there
 were no matching files, a file failed validation or a decision ID was repeated.
 Code 2 means the directory could not be read or the arguments were invalid.
 Diagnostics list filenames and categories without quoting decision values.
+Duplicate object keys, including escaped spellings of the same key, are
+rejected with the line and column of the repeated key. The standalone
+playground uses the same rule for pasted JSON. The standard comparison
+tools retain ordinary JSON behavior.
