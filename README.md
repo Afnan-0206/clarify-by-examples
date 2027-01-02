@@ -50,7 +50,7 @@ If the newest contact wins, both orders keep A. If the first row wins, reversing
 
 ## Install
 
-Pick your assistant in the **[installation guide](docs/install.md)**. It includes an offline installer with dry runs and safe updates for the current reviewed checkout, pinned commands for the previous v3.1 snapshot and a manual option. The skill itself needs no Node.js installation.
+Pick your assistant in the **[installation guide](docs/install.md)**. It includes an offline installer with dry runs and safe updates for the current reviewed checkout, pinned commands for the previous v3.1 snapshot and a manual option. To recover an installer-managed update, follow the [backup restore guide](docs/restore-skill.md). The skill itself needs no Node.js installation.
 
 | Assistant | Suggested scope | Setup |
 | --- | --- | --- |
