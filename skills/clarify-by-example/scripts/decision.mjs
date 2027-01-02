@@ -54,6 +54,13 @@ export function parseDecisionJson(text) {
 
 export function validateDecision(decision) {
   fields(decision, 'id rule cases', 'Decision')
+  // Direct callers must obey the same constraints as readDecision's file loader.
+  // Compare the round trip rather than silently accepting JSON.stringify's lossy conversions.
+  try {
+    if (!isDeepStrictEqual(decision, parseDecisionJson(JSON.stringify(decision)))) throw new Error()
+  } catch {
+    throw new Error('Decision must contain safe JSON values')
+  }
   if (typeof decision.id !== 'string' || !/^[a-z][a-z0-9._-]{0,95}$/.test(decision.id) ||
       typeof decision.rule !== 'string' ||
       !decision.rule.trim()) throw new Error('Provide a stable id and a confirmed rule')
