@@ -258,7 +258,7 @@ function decisionFor(t,choice){
     {name:'Distinguishing example',input:t.data,expected:t.expected[choice]},
     {name:t.control.name,input:t.control.input,expected:t.control.expected[choice]}
   ]
-  if(t.id==='contacts.merge') cases.push({name:'Original order',input:[...t.data].reverse(),expected:'A'})
+  if(t.id==='contacts.winner') cases.push({name:'Original order',input:[...t.data].reverse(),expected:'A'})
   return validateDecision({id:t.id+'.demo',rule:t.options[choice]+'. '+(t.id==='cart.discount'?'Return the discount in cents. ':t.id==='contacts.winner'?'Rows belong to one email group. Return the winning ID. ':'')+t.setup+' '+t.checks[choice]+' '+t.guard,cases})
 }
 function checkChoice(t,choice,implementation){
