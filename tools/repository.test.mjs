@@ -230,14 +230,31 @@ test('every downloaded sample loads in Node and rejects the competing rule', t =
   const html=read(join(root,'docs','index.html'))
   const source=html.match(/<script>([\s\S]*?)<\/script>/)[1]
   const demo=runInNewContext(source+'\n;({tickets,decisionFor,checkChoice})')
+  const contacts=demo.tickets.find(t=>t.id==='contacts.winner')
+  assert.ok(contacts)
   for (const ticket of demo.tickets) {
     assert.throws(()=>demo.decisionFor(ticket),/Choose a rule/)
+    const data=structuredClone(ticket.data)
     for (const choice of [0,1]) {
       const file=join(dir,'case.json')
       const record=demo.decisionFor(ticket,choice)
       writeFileSync(file,JSON.stringify(record))
       const saved=readDecision(file)
-      assert(saved.cases.length>=2)
+      if (ticket===contacts) {
+        const a={id:'A',day:2}, b={id:'B',day:1}
+        assert.equal(saved.id,'contacts.winner.demo')
+        assert.deepEqual(saved.cases,[
+          {name:'Distinguishing example',input:[b,a],expected:choice===0?'B':'A'},
+          {name:'One unique contact',input:[{id:'C',day:3}],expected:'C'},
+          {name:'Original order',input:[a,b],expected:'A'}
+        ])
+        assert.deepEqual(demo.decisionFor(ticket,choice),record)
+      } else {
+        assert.equal(saved.cases.length,2)
+        const {name,input,expected}=ticket.control
+        assert.deepEqual(saved.cases[1],structuredClone({name,input,expected:expected[choice]}))
+      }
+      assert.deepEqual(structuredClone(ticket.data),data)
       for(const item of saved.cases) {
         const actual=ticket.run[choice](item.input)
         assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)),item.expected)
