@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import test from 'node:test'
+import {readDecision} from '../skills/clarify-by-example/scripts/decision.mjs'
 
 const require = createRequire(import.meta.url)
 const playground = new URL('../docs/index.html', import.meta.url).href
@@ -123,6 +124,78 @@ for (const width of [360, 1280]) {
     await nav.first().click()
     await choices.first().click()
     await download(tickets[0][0], allOrders, () => sample.click())
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  })
+}
+
+for (const width of [360, 1280]) {
+  test(`offline editor: load and re-export a decision at ${width}px`, {skip, timeout: 60_000}, async t => {
+    const {chromium} = require('playwright-core')
+    const browser = await chromium.launch({executablePath: chromeBin})
+    t.after(() => browser.close())
+    const page = await browser.newPage({viewport: {width, height: 800}, offline: true})
+    page.setDefaultTimeout(3_000)
+    await page.goto(playground)
+    const el = id => page.locator('#' + id)
+    await page.getByText('Try your own ticket', {exact:true}).press('Enter')
+    for (const [id, value] of Object.entries({custom:'Ticket stays', rule:'Old rule', example:'Plain example', preserve:'Plain control'})) {
+      await el(id).fill(value)
+    }
+    await el('brief').press('Enter')
+    const oldBrief = await el('briefText').inputValue()
+    await page.locator('#advanced summary').press('Enter')
+    const picker = page.getByLabel('Open a saved decision JSON')
+    await page.keyboard.press('Tab')
+    assert.ok(await picker.evaluate(node => node === document.activeElement && node.matches(':focus-visible')))
+    await el('key').fill('old.id')
+    await el('cases').fill('Unfinished example')
+    const record = {id:'import.demo',rule:'  First line\r\nSecond line  ',cases:[
+      {name:'falsy',input:{values:[false, 0, null]},expected:false},
+      {name:'control',input:[{key:'value'}],expected:null},
+    ]}
+    const file = text => ({name:'decision.json',mimeType:'application/json',buffer:Buffer.from(text)})
+    const pick = async text => {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'),picker.press('Enter')])
+      await chooser.setFiles(file(text))
+    }
+    const status = el('message')
+    async function untouched() {
+      assert.equal(await el('key').inputValue(),'old.id')
+      assert.equal(await el('rule').inputValue(),'Old rule')
+      assert.equal(await el('cases').inputValue(),'Unfinished example')
+      assert.equal(await el('briefText').inputValue(),oldBrief)
+    }
+    await picker.setInputFiles([])
+    await untouched()
+    for (const invalid of ['{',JSON.stringify({...record,cases:[]}),JSON.stringify(record).replace('false,0,null','false,9007199254740992,null')]) {
+      await pick(invalid)
+      await status.filter({hasText:/not loaded/i}).waitFor()
+      await untouched()
+    }
+    await page.evaluate(() => {window.originalFileText = File.prototype.text; File.prototype.text = () => Promise.reject(new Error('read failed'))})
+    await pick(JSON.stringify(record))
+    await status.filter({hasText:/could not read/i}).waitFor()
+    await untouched()
+    await page.evaluate(() => {File.prototype.text = window.originalFileText})
+    page.once('dialog', dialog => dialog.dismiss())
+    await pick(JSON.stringify(record))
+    await status.filter({hasText:/unchanged/i}).waitFor()
+    await untouched()
+    page.once('dialog', dialog => dialog.accept())
+    await pick(JSON.stringify(record))
+    await status.filter({hasText:/loaded the decision/i}).waitFor()
+    assert.equal(await el('briefText').inputValue(),'')
+    assert.equal(await el('briefBox').isVisible(),false)
+    for (const [id,value] of Object.entries({custom:'Ticket stays',example:'Plain example',preserve:'Plain control'})) {
+      assert.equal(await el(id).inputValue(),value)
+    }
+    const [download] = await Promise.all([page.waitForEvent('download'),el('save').press('Enter')])
+    assert.equal(download.suggestedFilename(),record.id+'.json')
+    assert.deepEqual(readDecision(await download.path()),record)
+    // An ordinary edit must not resurrect the originally imported rule on download.
+    await el('rule').fill('New rule')
+    const [edited] = await Promise.all([page.waitForEvent('download'),el('save').press('Enter')])
+    assert.equal(readDecision(await edited.path()).rule,'New rule')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   })
 }

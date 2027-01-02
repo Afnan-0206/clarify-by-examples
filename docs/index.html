@@ -129,7 +129,7 @@ a:focus-visible{outline:3px solid #ffda86;outline-offset:3px}
 <hr>
 <h2>Describe the decision</h2>
 <p>Use plain language to create a test brief, or open the JSON editor for structured data.</p>
-<label>Confirmed rule<input id="rule" aria-describedby="rule-error" placeholder="Keep the first contact in file order."></label>
+<label>Confirmed rule<textarea id="rule" rows="2" aria-describedby="rule-error" placeholder="Keep the first contact in file order."></textarea></label>
 <small id="rule-error" class="error"></small>
 <label>Example and expected result<textarea id="example" aria-describedby="example-error" rows="2" placeholder="If B comes before A with the same email, keep B."></textarea></label>
 <small id="example-error" class="error"></small>
@@ -144,6 +144,7 @@ a:focus-visible{outline:3px solid #ffda86;outline-offset:3px}
 <details id="advanced">
 <summary>Save structured test cases (JSON)</summary>
 <p>The file includes the confirmed rule, the ID and the JSON below. The ticket and free-text examples stay out of it. Supply actual inputs and expected values for your test adapter.</p>
+<label>Open a saved decision JSON<input type="file" id="openDecision" accept=".json,application/json"></label>
 <label>Decision ID<input id="key" aria-describedby="key-error" placeholder="contacts.merge.v1" maxlength="96"></label>
 <small id="key-error" class="error"></small>
 <label>Examples as JSON<textarea id="cases" aria-describedby="cases-error" rows="6" spellcheck="false" placeholder='Add an array of examples with "name", "input" and "expected".'></textarea></label>
@@ -431,6 +432,8 @@ function invalid(field,text){
 }
 const ticketField=get('#custom')
 const ruleField=get('#rule')
+let importedRule=null // Textareas normalize CR/CRLF. Retain the exact saved rule until it is edited.
+ruleField.addEventListener('input',()=>{importedRule=null})
 const idField=get('#key')
 const exampleField=get('#example')
 const preserveField=get('#preserve')
@@ -497,6 +500,37 @@ get('#draft').onclick=()=>{
   get('#draftBox').hidden=false
   get('#prepared').focus()
 }
+const filePicker=get('#openDecision')
+let readVersion=0
+filePicker.onchange=async()=>{
+  const version=++readVersion
+  const file=filePicker.files[0]
+  filePicker.value='' // Choosing the same file is another attempt, even after an error.
+  if(!file) return
+  let source
+  try{ source=await file.text() }catch{
+    if(version===readVersion) message.textContent='Could not read the file. Your edits are unchanged.'
+    return
+  }
+  if(version!==readVersion) return
+  let record
+  try{ record=validateDecision(parseCases(source)) }catch(error){
+    message.textContent='Decision not loaded. '+(error instanceof SyntaxError?'Invalid JSON.':error.message)
+    return
+  }
+  if([ruleField,idField,casesField].some(f=>f.value!=='')&&
+     !window.confirm('Replace the current rule, ID and JSON cases? Your ticket and plain-text examples will stay.')){
+    message.textContent='Your decision is unchanged.'
+    return
+  }
+  clearBrief()
+  for(const field of [ruleField,idField,casesField]) clearError(field)
+  importedRule=record.rule
+  ruleField.value=record.rule
+  idField.value=record.id
+  casesField.value=JSON.stringify(record.cases,null,2)
+  message.textContent='Loaded the decision. Your ticket and plain-text examples are unchanged.'
+}
 get('#template').onclick=()=>{
   if([ruleField,idField,casesField,exampleField,preserveField].some(f=>f.value.trim())){
     message.textContent='Your decision is unchanged. Clear the rule, ID and examples before loading a sample.'
@@ -504,6 +538,7 @@ get('#template').onclick=()=>{
   }
   const sample=decisionFor(tickets[1],0)
   for(const field of [ruleField,idField,casesField]) clearError(field)
+  importedRule=null
   ruleField.value=sample.rule
   idField.value=sample.id
   casesField.value=JSON.stringify(sample.cases,null,2)
@@ -513,7 +548,7 @@ get('#template').onclick=()=>{
 get('#save').onclick=()=>{
   message.textContent=''
   const id=idField.value.trim()
-  const rule=ruleField.value.trim()
+  const rule=importedRule??ruleField.value.trim()
   if(!rule) return invalid(ruleField,'Describe the confirmed behavior first.')
   if(!validHeader(id,rule)) return invalid(idField,'Start with a lowercase letter. Use lowercase letters, digits, dots, underscores or hyphens.')
   if(!casesField.value.trim()) return invalid(casesField,'Add at least two examples with different inputs.')
