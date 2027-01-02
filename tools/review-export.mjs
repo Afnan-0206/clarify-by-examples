@@ -28,7 +28,9 @@ for (const [name, action] of adapters) {
   try {
     regression(path,action)
   } catch (error) {
-    console.error('Invalid base decision in ' + file, error.message)
+    // Parser errors may contain excerpts of the historical fixture. Never log them.
+    const reason = error instanceof SyntaxError ? 'malformed JSON' : 'invalid decision'
+    console.error('Invalid base decision in ' + file + ': ' + reason)
     process.exitCode = 1
   }
 }
