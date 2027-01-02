@@ -7,7 +7,14 @@ from export import export_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 DECISION = ROOT / "skills/clarify-by-example/examples/export.json"
-cases = json.loads(DECISION.read_text(encoding="utf-8"))["cases"]
+decision = json.loads(DECISION.read_text(encoding="utf-8"))
+cases = decision.get("cases") if isinstance(decision, dict) else None
+if not isinstance(cases, list) or len(cases) < 2:
+    pytest.fail(
+        f"{DECISION.relative_to(ROOT).as_posix()} must contain a cases list "
+        "with at least 2 entries.",
+        pytrace=False,
+    )
 
 
 @pytest.mark.parametrize("case", cases, ids=[case["name"] for case in cases])
