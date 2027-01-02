@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readDecision } from '../skills/clarify-by-example/scripts/decision.mjs'
+import { readDecision, validateDecision, parseDecisionJson } from '../skills/clarify-by-example/scripts/decision.mjs'
 const base = new URL('../skills/clarify-by-example/', import.meta.url)
 const fixture = new URL('examples/export.json', base)
 
@@ -102,4 +102,53 @@ test('reject missing expected field', t => {
   }))
 
   assert.throws(() => readDecision(path), /requires exactly/)
+})
+
+test('reject duplicate JSON keys before loading a decision at any object depth', t => {
+  const dir = mkdtempSync(join(tmpdir(),'decision-duplicates-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const file = join(dir,'decision.json')
+  const sample = '{"id":"demo","rule":"one","cases":[{"name":"first","input":1,"expected":true},{"name":"second","input":2,"expected":false}]}'
+  const variants = [
+    sample.replace('"rule":"one"','"rule":"PRIVATE_RULE","rule":"one"'),
+    sample.replace('"expected":true','"expected":"PRIVATE_EXPECTED","expected":true'),
+    sample.replace('"input":1','"input":{"x":0,"x":1}'),
+    sample.replace('"input":1','"input":[{"x":0,"x":1}]'),
+    sample.replace('"input":1',String.raw`"input":{"x":0,"\u0078":1}`),
+    sample.replace('"input":1','"input":{"PRIVATE_KEY":0,"PRIVATE_KEY":1}')
+  ]
+  for (const text of variants) {
+    writeFileSync(file,text)
+    assert.throws(()=>readDecision(file), error => /duplicate JSON key at line \d+, column \d+/.test(error.message) && !error.message.includes('PRIVATE'))
+  }
+  const valid = sample.replace('"input":1',String.raw`"input":[{"\u0078":0},{"x":{"x":1}},"a\"b:{}",{"__proto__":false,"constructor":true}]`)
+  writeFileSync(file,valid)
+  assert.deepEqual(readDecision(file),JSON.parse(valid))
+})
+
+
+test('in-memory decisions reject values that cannot round-trip as safe JSON', () => {
+  const cyclic = {}
+  cyclic.self = cyclic
+  const invalid = [undefined, NaN, Infinity, -Infinity, -0, 2 ** 53, 2n,
+    new Date(0), new Map(), () => 'PRIVATE_VALUE', Symbol('PRIVATE_VALUE'),
+    {nested: undefined}, [1, , 2], cyclic]
+  for (const value of invalid) {
+    const base = {id:'demo',rule:'example',cases:[
+      {name:'first',input:1,expected:true}, {name:'second',input:2,expected:false}
+    ]}
+    for (const field of ['input','expected']) {
+      const decision = {...base,cases:[{...base.cases[0],[field]:value},base.cases[1]]}
+      assert.throws(()=>validateDecision(decision), error =>
+        error.message === 'Decision must contain safe JSON values')
+    }
+  }
+})
+
+test('in-memory decisions preserve valid nested JSON and return the original record', () => {
+  const decision = parseDecisionJson('{"id":"demo","rule":"example","cases":[{"name":"first","input":{"__proto__":null,"nested":[false,0,0.25,"",null]},"expected":{"constructor":true}},{"name":"second","input":[],"expected":-0}]}')
+  const before = JSON.stringify(decision)
+  assert.equal(validateDecision(decision),decision)
+  assert.equal(JSON.stringify(decision),before)
+  assert.equal(Object.is(decision.cases[1].expected,0),true)
 })

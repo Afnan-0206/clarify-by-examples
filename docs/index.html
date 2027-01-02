@@ -166,7 +166,11 @@ The examples run in your browser. The playground uses no AI service and sends no
 </main>
 <script>
 const csvInput=page=>({ids:Array.from({length:33},(_,i)=>i+1),excluded:[33],page,size:10})
-const matches=({ids,excluded})=>ids.filter(id=>!excluded.includes(id))
+// Preserve the first occurrence before either export scope is applied.
+const matches=({ids,excluded})=>{
+  const hidden=new Set(excluded)
+  return [...new Set(ids.filter(id=>!hidden.has(id)))]
+}
 // This compact description uses the same ordered IDs as the highlighted grid.
 function describeOrderIds(ids){
   if(!ids.length) return 'none'
@@ -269,11 +273,44 @@ function checkChoice(t,choice,implementation){
 function validHeader(id,rule){
   return typeof id==='string'&&/^[a-z][a-z0-9._-]{0,95}$/.test(id)&&typeof rule==='string'&&rule.trim().length>0
 }
+// Keep in sync with the skill’s scripts/decision.mjs.
+// The text has already passed JSON.parse, so tokens can identify object keys
+// without implementing a second JSON grammar.
+class DuplicateJsonKeyError extends Error {
+  constructor(text, offset) {
+    const lines = text.slice(0, offset).split(/\r\n|\r|\n/)
+    super('duplicate JSON key at line ' + lines.length + ', column ' + (lines.at(-1).length + 1))
+  }
+}
+
+function rejectDuplicateKeys(text) {
+  const stack = []
+  const tokens = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\]]/g
+  const colon = /\s*:/y
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0]
+    if (token === '{') stack.push(new Set())
+    else if (token === '[') stack.push(null)
+    else if (token === '}' || token === ']') stack.pop()
+    else {
+      const keys = stack.at(-1)
+      colon.lastIndex = match.index + token.length
+      if (keys && colon.test(text)) {
+        const key = JSON.parse(token)
+        if (keys.has(key)) throw new DuplicateJsonKeyError(text, match.index)
+        keys.add(key)
+      }
+    }
+  }
+}
+
 function parseCases(text){
-  return JSON.parse(text,(_,v)=>{
+  const record = JSON.parse(text,(_,v)=>{
     if(typeof v==='number'&&(!Number.isFinite(v)||(Number.isInteger(v)&&!Number.isSafeInteger(v)))) throw Error('Use strings for large IDs.')
     return v===0?0:v
   })
+  rejectDuplicateKeys(text)
+  return record
 }
 function validateDecision(record){
   if(!record||Object.keys(record).sort().join()!=='cases,id,rule') throw Error('Unexpected decision fields.')

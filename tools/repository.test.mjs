@@ -108,6 +108,33 @@ test('browser and Node agree on saved decisions', t => {
   }
 })
 
+test('browser and Node reject the same duplicate keys in raw JSON', t => {
+  const dir = mkdtempSync(join(tmpdir(),'duplicate-parity-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const file = join(dir,'decision.json')
+  const source = read(join(root,'docs','index.html')).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const browser = runInNewContext(source + '\ntext => validateDecision(parseCases(text))')
+  const text = '{"id":"test","rule":"test","cases":[{"name":"one","input":1,"expected":true},{"name":"two","input":2,"expected":false}]}'
+  for (const input of [
+    '{"x":0,"x":1}',
+    '[{"x":0,"x":1}]',
+    String.raw`{"private-key":0,"\u0070rivate-key":1}`,
+    String.raw`{"a\"b":0,"a\"b":1}`
+  ]) {
+    const record = text.replace('"input":1','"input":'+input)
+    writeFileSync(file,record)
+    let message
+    assert.throws(()=>readDecision(file),error=>{
+      message = error.message
+      return /^duplicate JSON key at line \d+, column \d+$/.test(message)
+    })
+    assert.throws(()=>browser(record),error=>error.message===message)
+  }
+  const valid = text.replace('"input":1',String.raw`"input":[{"\u0078":0},{"x":{"x":1}},"a\"b:{}",{"__proto__":false}]`)
+  writeFileSync(file,valid)
+  assert.deepEqual(readDecision(file),JSON.parse(JSON.stringify(browser(valid))))
+})
+
 function docs(dir) {
   return readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
     const path=join(dir,entry.name)
@@ -165,6 +192,20 @@ test('each browser demo choice selects exactly one implementation', () => {
     }
     assert.equal(t.run.length,2)
   }
+})
+
+test('offline CSV demo deduplicates shared export IDs before paginating', () => {
+  const fixture = JSON.parse(read(join(skill,'examples','export.json')))
+  const duplicate = fixture.cases.find(c=>c.name==='Duplicate matching rows appear once in source order')
+  assert.ok(duplicate, 'The shared duplicate-ID case must exist')
+  const {rows,excluded,page,size} = duplicate.input
+  const data = {ids:Object.freeze([...rows]),excluded:Object.freeze([...excluded]),page,size}
+  const snapshot = JSON.stringify(data)
+  const source = read(join(root,'docs','index.html')).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const ticket = runInNewContext(source+'\n;tickets.find(t=>t.id===\'orders.export\')')
+  assert.deepEqual([...ticket.run[0](data)],duplicate.expected)
+  assert.deepEqual([...ticket.run[1](data)],duplicate.expected.slice((page-1)*size,page*size))
+  assert.equal(JSON.stringify(data),snapshot)
 })
 
 test('CSV legend identifies the exact active IDs without relying on the grid', () => {

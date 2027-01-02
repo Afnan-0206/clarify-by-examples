@@ -8,8 +8,39 @@ function fields(value, keys, location) {
   }
 }
 
+// Keep in sync with the standalone playground in docs/index.html.
+// The text has already passed JSON.parse, so tokens can identify object keys
+// without implementing a second JSON grammar.
+export class DuplicateJsonKeyError extends Error {
+  constructor(text, offset) {
+    const lines = text.slice(0, offset).split(/\r\n|\r|\n/)
+    super('duplicate JSON key at line ' + lines.length + ', column ' + (lines.at(-1).length + 1))
+  }
+}
+
+function rejectDuplicateKeys(text) {
+  const stack = []
+  const tokens = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\]]/g
+  const colon = /\s*:/y
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0]
+    if (token === '{') stack.push(new Set())
+    else if (token === '[') stack.push(null)
+    else if (token === '}' || token === ']') stack.pop()
+    else {
+      const keys = stack.at(-1)
+      colon.lastIndex = match.index + token.length
+      if (keys && colon.test(text)) {
+        const key = JSON.parse(token)
+        if (keys.has(key)) throw new DuplicateJsonKeyError(text, match.index)
+        keys.add(key)
+      }
+    }
+  }
+}
+
 export function parseDecisionJson(text) {
-  return JSON.parse(text, (_, value) => {
+  const record = JSON.parse(text, (_, value) => {
     if (typeof value === 'number' && (!Number.isFinite(value) ||
         (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
       throw new Error('Use strings for large identifiers and exact decimals')
@@ -17,10 +48,19 @@ export function parseDecisionJson(text) {
     // Match JSON serialization in the offline playground.
     return value === 0 ? 0 : value
   })
+  rejectDuplicateKeys(text)
+  return record
 }
 
 export function validateDecision(decision) {
   fields(decision, 'id rule cases', 'Decision')
+  // Direct callers must obey the same constraints as readDecision's file loader.
+  // Compare the round trip rather than silently accepting JSON.stringify's lossy conversions.
+  try {
+    if (!isDeepStrictEqual(decision, parseDecisionJson(JSON.stringify(decision)))) throw new Error()
+  } catch {
+    throw new Error('Decision must contain safe JSON values')
+  }
   if (typeof decision.id !== 'string' || !/^[a-z][a-z0-9._-]{0,95}$/.test(decision.id) ||
       typeof decision.rule !== 'string' ||
       !decision.rule.trim()) throw new Error('Provide a stable id and a confirmed rule')
