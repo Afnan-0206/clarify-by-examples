@@ -165,7 +165,11 @@ The examples run in your browser. The playground uses no AI service and sends no
 </main>
 <script>
 const csvInput=page=>({ids:Array.from({length:33},(_,i)=>i+1),excluded:[33],page,size:10})
-const matches=({ids,excluded})=>ids.filter(id=>!excluded.includes(id))
+// Preserve the first occurrence before either export scope is applied.
+const matches=({ids,excluded})=>{
+  const hidden=new Set(excluded)
+  return [...new Set(ids.filter(id=>!hidden.has(id)))]
+}
 // This compact description uses the same ordered IDs as the highlighted grid.
 function describeOrderIds(ids){
   if(!ids.length) return 'none'
