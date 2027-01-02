@@ -24,6 +24,19 @@ To update, first obtain a reviewed, newer version of the checkout. Run the same 
 
 A `current` status confirms that the installed files match the source; it cannot confirm that an editor has loaded or followed the skill. The pinned GitHub CLI commands below remain available for the previous reviewed snapshot.
 
+### Diagnose installations before opening a new session
+
+From a reviewed checkout, run the read-only diagnosis command. It checks the selected project's installation and, for Codex and Claude Code, the user installation as well. It does not create, repair, or replace either copy.
+
+```sh
+node tools/install-skill.mjs doctor --agent codex --project-root "/path/to/project"
+```
+
+Read the JSON `scopes` and `warnings` fields. A `multiple-installations` warning means there are two distinct skill directories; compare their states and versions before deciding which one you want. A `different` state means the installer-managed contents differ from the checkout. `modified`, `unmanaged`, `unsafe`, and `unavailable` are reasons to inspect manually rather than overwrite. Cursor and Copilot use project scope, so their user scope is `not-applicable`. If neither supported scope contains a copy, the report says `not-installed`.
+
+This command reports findings as JSON even when warnings exist (exit code 0 means the diagnosis ran, not that all installations are healthy). It never establishes which copy an assistant loaded or that the assistant followed the skill: `activation` always remains `unverified`. Use the [activation protocol](activation-check.md) for that separate check.
+
+
 ## Codex
 
 Install for your user account. To limit it to one project, run from the project root and replace `--scope user` with `--scope project`.
