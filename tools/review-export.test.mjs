@@ -28,7 +28,7 @@ function checkout(t) {
     assert.ifError(result.error)
     const log = result.stdout + result.stderr
     assert.equal(result.status,status,log)
-    return log
+    return {...result,log}
   }
   return {examples,commit,replay}
 }
@@ -36,7 +36,7 @@ function checkout(t) {
 test('changing both the adapter and fixture still breaks the original decision', t => {
   const {examples,commit,replay} = checkout(t)
   const base = commit()
-  const log = replay(base,0)
+  const {log} = replay(base,0)
   assert.match(log,/orders.export.v1/)
   assert.match(log,/contacts.merge.v1/)
   const path = join(examples,'contacts.json')
@@ -45,7 +45,7 @@ test('changing both the adapter and fixture still breaks the original decision',
   writeFileSync(path,JSON.stringify(decision))
   writeFileSync(join(examples,'contacts.mjs'),'export const contactIds = rows => [rows.at(-1).id]')
   replay(commit(),0)
-  const failure = replay(base,1)
+  const {log:failure} = replay(base,1)
   assert.match(failure,/contacts.merge.v1 \/ Reversed rows/)
   assert.match(failure,/ERR_ASSERTION/)
 })
@@ -54,17 +54,31 @@ test('missing contacts baseline still enforces export', t => {
   const {examples,commit,replay} = checkout(t)
   rmSync(join(examples,'contacts.json'))
   const base = commit()
-  assert.match(replay(base,0),/contacts.json: New fixture/)
+  assert.match(replay(base,0).log,/contacts.json: New fixture/)
   writeFileSync(join(examples,'export.mjs'),'export const exportIds = () => []')
-  assert.match(replay(base,1),/orders.export.v1 \/ Page two/)
+  assert.match(replay(base,1).log,/orders.export.v1 \/ Page two/)
 })
 
-test('identify malformed historical data even if the current file is valid', t => {
+test('identify malformed historical data without echoing it, even if the current file is valid', t => {
   const {examples,commit,replay} = checkout(t)
   const path = join(examples,'contacts.json')
   const original = readFileSync(path)
-  writeFileSync(path,'{')
+  writeFileSync(path,'BADMARK synthetic private text')
   const base = commit()
   writeFileSync(path,original)
-  assert.match(replay(base,1),/Invalid base decision in .*contacts\.json/)
+  const {stdout,stderr} = replay(base,1)
+  for (const stream of [stdout,stderr]) assert.doesNotMatch(stream,/BADMARK|synthetic private text/)
+  assert.match(stderr,/Invalid base decision in .*contacts\.json: malformed JSON/)
+})
+
+test('identify structurally invalid historical data without echoing it', t => {
+  const {examples,commit,replay} = checkout(t)
+  const path = join(examples,'contacts.json')
+  const original = readFileSync(path)
+  writeFileSync(path,JSON.stringify({unexpected:'BADMARK'}))
+  const base = commit()
+  writeFileSync(path,original)
+  const {stdout,stderr} = replay(base,1)
+  for (const stream of [stdout,stderr]) assert.doesNotMatch(stream,/BADMARK|malformed JSON/)
+  assert.match(stderr,/Invalid base decision in .*contacts\.json: invalid decision/)
 })
